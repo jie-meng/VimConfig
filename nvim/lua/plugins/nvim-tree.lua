@@ -40,7 +40,9 @@ return {
           -- Videos
           "mp4", "avi", "mkv", "mov", "wmv", "flv", "webm", "m4v", "3gp", "ogv",
           -- PDF
-          "pdf"
+          "pdf",
+          -- Microsoft Office
+          "doc", "docx", "xls", "xlsx", "ppt", "pptx"
         },
         handler = function(file_path)
           -- Open media files with system default application (same as 's' key)
