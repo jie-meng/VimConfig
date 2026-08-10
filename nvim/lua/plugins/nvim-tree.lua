@@ -241,6 +241,23 @@ return {
           vim.notify("Copied: " .. path, vim.log.levels.INFO)
         end, { buffer = bufnr, noremap = true, silent = true, desc = "Copy absolute path to clipboard" })
 
+        -- Render Mermaid diagram (.mmd) with mmdc: <Space>md (md = mermaid diagram).
+        -- Only works on .mmd files; prompts for output format, then theme/style.
+        vim.keymap.set('n', '<space>md', function()
+          local node = api.tree.get_node_under_cursor()
+          if not node then return end
+          if node.type ~= "file" then
+            vim.notify("Render Mermaid works on .mmd files only", vim.log.levels.WARN)
+            return
+          end
+          local path = node.absolute_path
+          if string.lower(vim.fn.fnamemodify(path, ":e")) ~= "mmd" then
+            vim.notify("Only .mmd files can be rendered: " .. vim.fn.fnamemodify(path, ":t"), vim.log.levels.WARN)
+            return
+          end
+          require("config.mermaid").render(path)
+        end, { buffer = bufnr, noremap = true, silent = true, nowait = true, desc = "Render Mermaid diagram (.mmd)" })
+
         -- Toggle executable permission on file (chmod a+x / a-x)
         vim.keymap.set('n', 'X', function()
           local node = api.tree.get_node_under_cursor()

@@ -137,6 +137,36 @@ both Typora and `:MarkdownPreviewToggle`.
   directory, finds files not referenced in the current document, lists
   them, and prompts for confirmation before deleting.
 
+### Mermaid Diagram Rendering (nvim-tree)
+
+Render a `.mmd` Mermaid diagram to `svg` / `png` / `pdf` with
+[mermaid-cli](https://github.com/mermaid-js/mermaid-cli) (`mmdc`).
+
+Install once: `npm i -g @mermaid-js/mermaid-cli`
+
+- `<Space>md` - **Render Mermaid** (cursor on a `.mmd` node in nvim-tree; only
+  works on `.mmd` files).
+  1. Choose the output format: `png` | `svg` | `pdf`
+  2. Choose the theme / style: `default` | `neutral` | `dark` | `forest` |
+     `custom` (via `mermaid.config.json`)
+
+The output file `name.svg/png/pdf` is written next to the source `.mmd` file.
+The last format/theme is remembered, so `<CR>` reuses it on the next run.
+Press `Esc` or `q` at any prompt to cancel (nothing is rendered).
+
+**Sharpness**:
+- `svg` / `pdf` are vector formats — crisp at any size.
+- `png` is rendered at `3x` scale (`-s 3`) by default so it stays sharp.
+
+**Styling** (theme chosen at render time, further controlled via config):
+- Built-in themes: `default`, `neutral`, `dark`, `forest` (via mmdc `-t`).
+- Custom style: create `~/.config/nvim/mermaid.config.json` (a mermaid config
+  with `theme` / `themeVariables` / fonts). When it exists, a `custom` theme
+  becomes available in the style prompt. Its `theme` field overrides `-t`.
+
+Tweak defaults (scale, background, width/height, config/css file) in
+`lua/config/mermaid.lua` or via `require("config.mermaid").setup({ ... })`.
+
 ### AI Providers
 The configuration supports two AI completion providers:
 - **Copilot**: GitHub's cloud-based AI (requires authentication)
@@ -206,6 +236,7 @@ nvim/
 │   │   ├── autocmds.lua                # Auto commands
 │   │   ├── ai_completion_provider.lua  # AI completion provider manager
 │   │   ├── markdown.lua             # Markdown helpers (image, table)
+│   │   ├── mermaid.lua              # Mermaid (.mmd) rendering via mmdc
 │   │   └── lazy.lua                    # Plugin manager setup
 │   └── plugins/
 │       ├── nvim-tree.lua    # File tree
