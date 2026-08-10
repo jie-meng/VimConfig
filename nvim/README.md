@@ -146,13 +146,17 @@ Install once: `npm i -g @mermaid-js/mermaid-cli`
 
 - `<Space>md` - **Render Mermaid** (cursor on a `.mmd` node in nvim-tree; only
   works on `.mmd` files).
-  1. Choose the output format: `png` | `svg` | `pdf`
-  2. Choose the theme / style: `default` | `neutral` | `dark` | `forest` |
-     `custom` (via `mermaid.config.json`)
+  1. Type a number to pick the output format: `1=PNG` `2=SVG` `3=PDF`
+  2. Type a number to pick the theme / style: `1=default` `2=neutral`
+     `3=dark` `4=forest`, plus `5=custom` (via `mermaid.config.json`)
+
+  At any prompt, **just press `<CR>` (empty) to accept the default (option 1)**,
+  press `Esc` to cancel (nothing is rendered), or type an invalid value to be
+  re-prompted. `q` is treated as ordinary input, not a cancel key.
 
 The output file `name.svg/png/pdf` is written next to the source `.mmd` file.
-The last format/theme is remembered, so `<CR>` reuses it on the next run.
-Press `Esc` or `q` at any prompt to cancel (nothing is rendered).
+The last format/theme is remembered, so an empty `<CR>` reuses it as the
+default (option 1) on the next run.
 
 **Sharpness**:
 - `svg` / `pdf` are vector formats — crisp at any size.

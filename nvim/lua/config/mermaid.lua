@@ -8,8 +8,9 @@
 -- The output `name.svg/png/pdf` file is written next to the source file.
 --
 -- On each run it prompts for the output format, then for the theme/style.
--- The last choices are remembered, so pressing <CR> reuses them.
--- Press <Esc> or q at any prompt to cancel (nothing is rendered).
+-- Type the number of an option to pick it; just press <CR> to accept the
+-- default (1). Press <Esc> to cancel (nothing is rendered). `q` is treated
+-- as normal input (not a cancel key).
 --
 -- Defaults can be overridden:
 --   require("config.mermaid").setup({
@@ -65,23 +66,59 @@ local function move_last_to_front(items, value)
   end
 end
 
+
+-- Ask the user to choose one of `items` (each {value,label}) by typing its
+-- number. Options are listed one per line. Just <CR> (empty input) picks the
+-- first item. Esc cancels: the on_choice callback is NOT called. Invalid
+-- input re-prompts. `q` is treated as ordinary input text (never cancels).
+local function choose_number(prompt_title, items, on_choice)
+  local lines = {}
+  for i, item in ipairs(items) do
+    lines[i] = string.format("%d. %s", i, item.label)
+  end
+  local options_block = table.concat(lines, "\n")
+
+  local function ask()
+    local prompt = string.format(
+      "%s\n%s\n<CR>=default 1, Esc=cancel: ",
+      prompt_title,
+      options_block
+    )
+    vim.ui.input({ prompt = prompt }, function(input)
+      if input == nil then
+        -- Esc cancelled the whole render.
+        return
+      end
+      local choice
+      if input == "" then
+        -- Empty input (<CR> with nothing typed) -> default first option.
+        choice = items[1]
+      else
+        local n = tonumber(input)
+        choice = n and items[n]
+      end
+      if not choice then
+        vim.notify("Invalid selection: \"" .. input .. "\" - pick 1.." .. #items, vim.log.levels.WARN)
+        return ask() -- re-prompt
+      end
+      on_choice(choice.value)
+    end)
+  end
+
+  ask()
+end
+
 local function select_format(callback)
   local items = {
-    { value = "png", label = string.format("PNG  - raster, %dx sharp", options.scale) },
-    { value = "svg", label = "SVG  - vector, crisp at any size" },
-    { value = "pdf", label = "PDF  - vector, print friendly" },
+    { value = "png", label = string.format("PNG (raster, %dx sharp)", options.scale) },
+    { value = "svg", label = "SVG (vector, crisp at any size)" },
+    { value = "pdf", label = "PDF (vector, print friendly)" },
   }
+  -- Put the last used format first, so <CR> reuses it as the default (1).
   move_last_to_front(items, last.format)
-  vim.ui.select(items, {
-    prompt = "Render Mermaid - output format:",
-    format_item = function(item)
-      return item.label
-    end,
-  }, function(choice)
-    -- Esc / q (choice == nil) cancels the render entirely.
-    if not choice then return end
-    last.format = choice.value
-    callback(choice.value)
+  choose_number("Render Mermaid - output format", items, function(value)
+    last.format = value
+    callback(value)
   end)
 end
 
@@ -100,16 +137,9 @@ local function select_theme(callback)
     })
   end
   move_last_to_front(items, last.theme)
-  vim.ui.select(items, {
-    prompt = "Render Mermaid - theme / style:",
-    format_item = function(item)
-      return item.label
-    end,
-  }, function(choice)
-    -- Esc / q (choice == nil) cancels the render entirely.
-    if not choice then return end
-    last.theme = choice.value
-    callback(choice.value)
+  choose_number("Render Mermaid - theme / style", items, function(value)
+    last.theme = value
+    callback(value)
   end)
 end
 local function build_args(input, output, format, theme)
