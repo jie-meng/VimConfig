@@ -158,6 +158,10 @@ The output file `name.svg/png/pdf` is written next to the source `.mmd` file.
 The last format/theme is remembered, so an empty `<CR>` reuses it as the
 default (option 1) on the next run.
 
+- `<F8>` - **Browser preview**: render the current `.mmd` file to
+  `/tmp/mermaid-preview/preview.svg` with `mmdc` and open it in the browser
+  (same key also previews PlantUML).
+
 **Sharpness**:
 - `svg` / `pdf` are vector formats — crisp at any size.
 - `png` is rendered at `3x` scale (`-s 3`) by default so it stays sharp.

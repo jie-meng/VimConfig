@@ -152,31 +152,51 @@ keymap.set("n", "<F10>", function()
   vim.fn.jobstart("bgm toggle")
 end, { desc = "Toggle AI BGM" })
 
--- PlantUML preview (F8) — renders to /tmp to avoid cluttering source dir
+-- PlantUML / Mermaid preview (F8) — renders to /tmp to avoid cluttering source dir
 keymap.set("n", "<F8>", function()
   local filepath = vim.api.nvim_buf_get_name(0)
-  if vim.bo.filetype ~= "plantuml" then
-    vim.notify("Not a plantuml file", vim.log.levels.WARN)
+  local ft = vim.bo.filetype
+  local opener = vim.fn.has("macunix") == 1 and "open" or "xdg-open"
+
+  if ft == "plantuml" then
+    local tmpdir = "/tmp/plantuml-preview"
+    vim.fn.mkdir(tmpdir, "p")
+    local basename = vim.fn.fnamemodify(filepath, ":t:r")
+    local out = tmpdir .. "/preview.svg"
+    vim.fn.jobstart({ "plantuml", "-tsvg", "-o", tmpdir, filepath }, {
+      on_exit = function(_, code)
+        if code == 0 then
+          os.remove(out)
+          os.rename(tmpdir .. "/" .. basename .. ".svg", out)
+          vim.fn.jobstart({ opener, out })
+          vim.notify("PlantUML preview: " .. vim.fn.fnamemodify(out, ":t"), vim.log.levels.INFO)
+        else
+          vim.notify("PlantUML render failed (exit " .. code .. ")", vim.log.levels.ERROR)
+        end
+      end,
+    })
     return
   end
-  local tmpdir = "/tmp/plantuml-preview"
-  vim.fn.mkdir(tmpdir, "p")
-  local basename = vim.fn.fnamemodify(filepath, ":t:r")
-  local out = tmpdir .. "/preview.svg"
-  vim.fn.jobstart({ "plantuml", "-tsvg", "-o", tmpdir, filepath }, {
-    on_exit = function(_, code)
-      if code == 0 then
-        os.remove(out)
-        os.rename(tmpdir .. "/" .. basename .. ".svg", out)
-        local opener = vim.fn.has("macunix") == 1 and "open" or "xdg-open"
-        vim.fn.jobstart({ opener, out })
-        vim.notify("PlantUML preview: " .. vim.fn.fnamemodify(out, ":t"), vim.log.levels.INFO)
-      else
-        vim.notify("PlantUML render failed (exit " .. code .. ")", vim.log.levels.ERROR)
-      end
-    end,
-  })
-end, { desc = "PlantUML preview" })
+
+  if ft == "mermaid" then
+    local tmpdir = "/tmp/mermaid-preview"
+    vim.fn.mkdir(tmpdir, "p")
+    local out = tmpdir .. "/preview.svg"
+    vim.fn.jobstart({ "mmdc", "-i", filepath, "-o", out }, {
+      on_exit = function(_, code)
+        if code == 0 then
+          vim.fn.jobstart({ opener, out })
+          vim.notify("Mermaid preview: " .. vim.fn.fnamemodify(out, ":t"), vim.log.levels.INFO)
+        else
+          vim.notify("Mermaid render failed (exit " .. code .. ")", vim.log.levels.ERROR)
+        end
+      end,
+    })
+    return
+  end
+
+  vim.notify("Not a plantuml or mmd file", vim.log.levels.WARN)
+end, { desc = "Preview diagram (PlantUML / Mermaid)" })
 
 -- Copy file:line:code to clipboard (for AI context)
 keymap.set("n", "<space>yl", function()
