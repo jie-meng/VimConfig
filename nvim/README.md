@@ -137,9 +137,9 @@ both Typora and `:MarkdownPreviewToggle`.
   directory, finds files not referenced in the current document, lists
   them, and prompts for confirmation before deleting.
 
-### Mermaid Diagram Rendering (nvim-tree)
+### Mermaid Diagram Rendering
 
-Render a `.mmd` Mermaid diagram to `svg` / `png` / `pdf` with
+Render Mermaid to `svg` / `png` / `pdf` with
 [mermaid-cli](https://github.com/mermaid-js/mermaid-cli) (`mmdc`).
 
 Install once: `npm i -g @mermaid-js/mermaid-cli`
@@ -157,6 +157,16 @@ Install once: `npm i -g @mermaid-js/mermaid-cli`
 The output file `name.svg/png/pdf` is written next to the source `.mmd` file.
 The last format/theme is remembered, so an empty `<CR>` reuses it as the
 default (option 1) on the next run.
+
+- `<Space>md` in a text buffer - **Render the mermaid code block** under the
+  cursor: place the cursor on a ` ```mermaid ` line and the block up to the
+  next ` ``` ` is written to a temporary `.mmd` file in the same directory,
+  rendered with the same format/theme prompts, then the temp file is deleted.
+  The output image name is always **suggested** and pre-filled (nearest
+  preceding markdown heading cleaned into a filesystem-safe name:
+  `## 1. POC 总体架构` → `1-POC-总体架构.png`; no usable heading → the source
+  file name). `<CR>` keeps the suggestion, but you can always type your own
+  name; an empty answer falls back to `foo.md` → `foo.png`, `Esc` cancels.
 
 - `<F8>` - **Browser preview**: render the current `.mmd` file to
   `/tmp/mermaid-preview/preview.svg` with `mmdc` and open it in the browser

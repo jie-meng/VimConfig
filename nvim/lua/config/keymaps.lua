@@ -198,6 +198,13 @@ keymap.set("n", "<F8>", function()
   vim.notify("Not a plantuml or mmd file", vim.log.levels.WARN)
 end, { desc = "Preview diagram (PlantUML / Mermaid)" })
 
+-- Render mermaid code block under cursor (<Space>md) — cursor must be on a
+-- ```mermaid line; output image is written next to the source file.
+-- (In nvim-tree the buffer-local <Space>md render of .mmd files takes over.)
+keymap.set("n", "<Space>md", function()
+  require("config.mermaid").render_block()
+end, { desc = "Render mermaid block under cursor" })
+
 -- Copy file:line:code to clipboard (for AI context)
 keymap.set("n", "<space>yl", function()
   local filepath = vim.api.nvim_buf_get_name(0)

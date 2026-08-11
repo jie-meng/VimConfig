@@ -174,7 +174,7 @@ local function build_args(input, output, format, theme)
   return args
 end
 
-local function run_mmdc(input, output, format, theme)
+local function run_mmdc(input, output, format, theme, on_done)
   local args = build_args(input, output, format, theme)
   local in_name = vim.fn.fnamemodify(input, ":t")
   local out_name = vim.fn.fnamemodify(output, ":t")
@@ -183,7 +183,8 @@ local function run_mmdc(input, output, format, theme)
 
   vim.fn.jobstart(args, {
     on_exit = function(_, code)
-      if code == 0 and vim.fn.filereadable(output) == 1 then
+      local ok = code == 0 and vim.fn.filereadable(output) == 1
+      if ok then
         vim.notify(string.format("Mermaid rendered: %s (%s)", out_name, output), vim.log.levels.INFO)
         -- Refresh the tree so the new output file appears.
         vim.schedule(function()
@@ -193,6 +194,10 @@ local function run_mmdc(input, output, format, theme)
         end)
       else
         vim.notify(string.format("Mermaid render failed (exit %d): %s", code, in_name), vim.log.levels.ERROR)
+      end
+      -- Always report back so callers can clean up (e.g. remove temp files).
+      if on_done then
+        on_done(ok)
       end
     end,
   })
@@ -220,6 +225,123 @@ M.render = function(file_path)
     select_theme(function(theme)
       run_mmdc(file_path, output_for(format), format, theme)
     end)
+  end)
+end
+
+-- Turn arbitrary text into a filesystem-safe base name (no extension):
+-- strip markdown syntax, turn illegal filename characters into "-",
+-- collapse whitespace.
+local function clean_name(raw)
+  local s = raw
+  -- ![](url) / [text](url) -> alt / text
+  s = s:gsub("!%[([^%]]*)%]%((.-)%)", "%1")
+  s = s:gsub("%[([^%]]*)%]%((.-)%)", "%1")
+  -- `code` -> code, drop remaining emphasis markers
+  s = s:gsub("`([^`]*)`", "%1")
+  s = s:gsub("[%*_]", " ")
+  -- illegal filename characters -> space
+  s = s:gsub("[/\\:?\"<>|]", " ")
+  -- collapse whitespace, then spaces/dots -> "-"
+  s = s:gsub("%s+", " "):gsub("^%s+", ""):gsub("%s+$", "")
+  s = s:gsub("[%s.]+", "-")
+  s = s:gsub("^%-+", ""):gsub("%-+$", "")
+  return s
+end
+
+-- Nearest markdown heading (`# ...`) above `row`, cleaned into a base name.
+-- Returns nil when there is no heading or it produces no usable name.
+local function heading_title(row)
+  for r = row - 1, 1, -1 do
+    local title = vim.fn.getline(r):match("^#+%s*(.+)%s*$")
+    if title then
+      local name = clean_name(title)
+      if name ~= "" then
+        return name
+      end
+      return nil
+    end
+  end
+  return nil
+end
+
+-- Render the mermaid code block under the cursor as an image next to the
+-- source file. The cursor must be on a ```mermaid fence line. The block is
+-- written to a temporary `.mmd` file in the same directory, rendered via
+-- mmdc (same format/theme prompts as M.render), then the temp file is removed.
+M.render_block = function()
+  if vim.fn.executable("mmdc") == 0 then
+    vim.notify("mmdc not found - install with: npm i -g @mermaid-js/mermaid-cli", vim.log.levels.ERROR)
+    return
+  end
+
+  local filepath = vim.api.nvim_buf_get_name(0)
+  if filepath == "" then
+    vim.notify("Save the buffer to a file first", vim.log.levels.WARN)
+    return
+  end
+
+  local row = vim.api.nvim_win_get_cursor(0)[1]
+  if not vim.fn.getline(row):match("^```%s*mermaid%s*$") then
+    vim.notify("Cursor must be on a ```mermaid line", vim.log.levels.WARN)
+    return
+  end
+
+  -- Collect the block lines up to the closing fence.
+  local content = {}
+  local total = vim.api.nvim_buf_line_count(0)
+  local r = row + 1
+  while r <= total do
+    local line = vim.fn.getline(r)
+    if line:match("^```") then
+      break
+    end
+    content[#content + 1] = line
+    r = r + 1
+  end
+  if r > total then
+    vim.notify("No closing ``` found for the mermaid block", vim.log.levels.WARN)
+    return
+  end
+
+  local dir = vim.fn.fnamemodify(filepath, ":h")
+  local fallback = vim.fn.fnamemodify(filepath, ":t:r")
+  local temp = dir .. "/." .. fallback .. ".mermaid.tmp.mmd"
+
+  local function do_render(base)
+    local output_for = function(format)
+      return dir .. "/" .. base .. "." .. format
+    end
+    -- Write the temp file only after format/theme are chosen, so cancelling
+    -- the prompts leaves nothing behind.
+    select_format(function(format)
+      select_theme(function(theme)
+        local ok, err = pcall(function()
+          vim.fn.writefile(content, temp)
+        end)
+        if not ok then
+          vim.notify("Failed to write temp file: " .. tostring(err), vim.log.levels.ERROR)
+          return
+        end
+        run_mmdc(temp, output_for(format), format, theme, function()
+          os.remove(temp)
+        end)
+      end)
+    end)
+  end
+
+  -- Always suggest a name (nearest preceding heading if usable, else the
+  -- source file name) and pre-fill it: <CR> keeps the suggestion, typing
+  -- overrides it, an empty answer falls back to the file name, Esc cancels.
+  local suggested = heading_title(row) or fallback
+  vim.ui.input({ prompt = "Output image name (<CR> = " .. suggested .. "): ", default = suggested }, function(input)
+    if input == nil then
+      return -- Esc cancels the whole render
+    end
+    local name = clean_name(input)
+    if name == "" then
+      name = fallback
+    end
+    do_render(name)
   end)
 end
 
