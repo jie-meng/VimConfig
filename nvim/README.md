@@ -53,6 +53,16 @@ Maintains the same key mappings as the original Vim configuration:
 - `<space>fs` - Live grep content
 - `<space>fe` - Find buffers
 
+**nvim-tree node keymaps** (cursor on a file/folder in the tree):
+- `yp` - Copy the absolute path of the node to the clipboard
+- `yc` - **Copy the content** (macOS): images paste as an actual picture; text
+  files paste as text. Non-image binary files are not supported (warning).
+- `yy` - **Copy the file/folder itself** like a file explorer's Copy (files and
+  folders). Paste in Finder to duplicate the file; pasting in an app inserts a
+  file reference/attachment (works with binary files too). **macOS only** —
+  the other platforms report "not supported".
+
+
 ### Git Operations
 - `<space>gs` - Git status
 - `<space>gc` - Git commit

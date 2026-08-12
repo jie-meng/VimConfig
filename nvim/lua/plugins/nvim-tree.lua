@@ -241,6 +241,99 @@ return {
           vim.notify("Copied: " .. path, vim.log.levels.INFO)
         end, { buffer = bufnr, noremap = true, silent = true, desc = "Copy absolute path to clipboard" })
 
+        -- yy: copy the file/folder to the system clipboard like a file
+        -- explorer's "Copy" action — the file/folder itself (not its content).
+        -- Pasting in Finder duplicates the file; pasting in an app inserts a
+        -- file reference/attachment (works with binary files too). macOS only.
+        vim.keymap.set('n', 'yy', function()
+          local node = api.tree.get_node_under_cursor()
+          if not node then return end
+          local path = node.absolute_path
+          local fname = vim.fn.fnamemodify(path, ":t")
+
+          local function notify_copied(ok)
+            if ok then
+              vim.notify("Copied: " .. fname, vim.log.levels.INFO)
+            else
+              vim.notify("Failed to copy: " .. fname, vim.log.levels.WARN)
+            end
+          end
+
+          if vim.fn.has("mac") == 1 then
+            -- Put a file URL («class furl») on the clipboard — the same
+            -- representation Finder uses when copying a file, so Finder and
+            -- most apps recognize the paste as a real file/attachment.
+            local script = string.format(
+              'set the clipboard to (POSIX file %q)', path
+            )
+            vim.fn.system({ "osascript", "-e", script })
+            notify_copied(vim.v.shell_error == 0)
+          else
+            vim.notify("Copy file to clipboard is only supported on macOS", vim.log.levels.WARN)
+          end
+        end, { buffer = bufnr, noremap = true, silent = true, desc = "Copy file/folder itself to clipboard (macOS, paste as file)" })
+
+        -- yc: copy the node's content (not the file). Images paste as a
+        -- picture; text files paste as text. Other (non-image binary) files
+        -- are not supported — pasting their raw bytes would be garbage, so use
+        -- yy to copy the file/folder itself instead. macOS only.
+        vim.keymap.set('n', 'yc', function()
+          local node = api.tree.get_node_under_cursor()
+          if not node then return end
+          if node.type ~= "file" then
+            vim.notify("Copy content only works on files", vim.log.levels.WARN)
+            return
+          end
+          if vim.fn.has("mac") ~= 1 then
+            vim.notify("Copy content is only supported on macOS", vim.log.levels.WARN)
+            return
+          end
+          local path = node.absolute_path
+          local fname = vim.fn.fnamemodify(path, ":t")
+          local ext = string.lower(vim.fn.fnamemodify(path, ":e"))
+
+          local function notify_copied(ok, what)
+            if ok then
+              vim.notify("Copied " .. what .. ": " .. fname, vim.log.levels.INFO)
+            else
+              vim.notify("Failed to copy " .. what .. ": " .. fname, vim.log.levels.WARN)
+            end
+          end
+
+          -- Image formats macOS can place on the clipboard as an actual picture
+          local mac_readers = {
+            png = "«class PNGf»", jpg = "JPEG picture", jpeg = "JPEG picture",
+            gif = "GIF picture", tiff = "TIFF picture", tif = "TIFF picture",
+          }
+          local reader = mac_readers[ext]
+          if reader then
+            local script = string.format(
+              'set the clipboard to (read (POSIX file %q) as %s)', path, reader
+            )
+            vim.fn.system({ "osascript", "-e", script })
+            notify_copied(vim.v.shell_error == 0, "image")
+            return
+          end
+
+          -- Heuristic binary detection: if the file contains a NUL byte it is
+          -- very likely non-text (and not an image), so warn instead of
+          -- pasting garbage. (io.open in binary mode preserves NUL bytes,
+          -- unlike vim.fn.readfile which drops them for binary files.)
+          local f = io.open(path, "rb")
+          if not f then
+            vim.notify("Cannot read: " .. fname, vim.log.levels.WARN)
+            return
+          end
+          local raw = f:read("*a") or ""
+          f:close()
+          if raw:find("\0", 1, true) then
+            vim.notify("Cannot copy content of binary file; use yy to copy the file", vim.log.levels.WARN)
+            return
+          end
+          vim.fn.system("pbcopy < " .. vim.fn.shellescape(path))
+          notify_copied(vim.v.shell_error == 0, "text")
+        end, { buffer = bufnr, noremap = true, silent = true, desc = "Copy file content (image/text) to clipboard" })
+
         -- Render Mermaid diagram (.mmd) with mmdc: <Space>md (md = mermaid diagram).
         -- Only works on .mmd files; prompts for output format, then theme/style.
         vim.keymap.set('n', '<space>md', function()
