@@ -1,0 +1,19 @@
+nvim/init.lua
+  s_a42083ca32fb1f::t_4c8e85b143926a 9-14
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.22",
+  "base_commit_sha": "ad8680f5686fcc20b3c59c50b897a72da70b0f2b",
+  "prompts": {},
+  "sessions": {
+    "s_a42083ca32fb1f": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_fe2ef1ca6ffep16UtJgLV4maVm",
+        "model": "deepseek-v4-flash-free"
+      },
+      "human_author": "Jie Meng <jmengxy@gmail.com>"
+    }
+  }
+}
