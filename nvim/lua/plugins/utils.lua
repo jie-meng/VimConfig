@@ -137,8 +137,10 @@ return {
       elseif vim.fn.has("unix") == 1 then
         vim.g.mkdp_browser = "firefox"
       end
-      vim.g.mkdp_auto_start = 0
-      vim.g.mkdp_auto_close = 1
+  vim.g.mkdp_auto_start = 0
+  -- 0 keeps each buffer's preview tab open when switching files, so multiple
+  -- markdown files can be previewed side by side (1 closes the tab on leave).
+  vim.g.mkdp_auto_close = 0
       vim.g.mkdp_refresh_slow = 0
       vim.g.mkdp_command_for_global = 0
       vim.g.mkdp_open_to_the_world = 0
