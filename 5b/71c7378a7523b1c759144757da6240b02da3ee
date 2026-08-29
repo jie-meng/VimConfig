@@ -1,0 +1,14 @@
+nvim/lua/plugins/utils.lua
+  h_e0538e51a4c5ef 140-143
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.0",
+  "base_commit_sha": "5b71c7378a7523b1c759144757da6240b02da3ee",
+  "prompts": {},
+  "humans": {
+    "h_e0538e51a4c5ef": {
+      "author": "Jie Meng <jmengxy@gmail.com>"
+    }
+  }
+}
