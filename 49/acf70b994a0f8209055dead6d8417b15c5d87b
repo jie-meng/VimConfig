@@ -1,0 +1,40 @@
+nvim/init.lua
+  s_ac93a3bd87de13::t_58c658bacc38dd 15-17
+nvim/lua/plugins/nvim-tree.lua
+  s_ac93a3bd87de13::t_184f31956c2de4 180-181
+nvim/lua/config/autocmds.lua
+  s_ac93a3bd87de13::t_184f31956c2de4 79
+nvim/lua/plugins/telescope.lua
+  s_ac93a3bd87de13::t_58c658bacc38dd 79
+nvim/lua/plugins/utils.lua
+  s_ac93a3bd87de13::t_184f31956c2de4 75,370-395,397,399
+  s_ac93a3bd87de13::t_58c658bacc38dd 369,398
+nvim/lua/config/cheatsheet.lua
+  s_ac93a3bd87de13::t_58c658bacc38dd 1-15,27-36,38-39,41-50,52-61,63-66,69,71-73,75-81,83-96,98-253
+  s_ac93a3bd87de13::t_3f1f0783b06e1d 16-25,70,97
+  s_ac93a3bd87de13::t_b3e532e2bab494 26,37,40,51,62,67-68,74,82
+nvim/lua/plugins/git.lua
+  s_ac93a3bd87de13::t_184f31956c2de4 175
+nvim/README.md
+  s_ac93a3bd87de13::t_58c658bacc38dd 49-51,55-57
+  s_ac93a3bd87de13::t_3f1f0783b06e1d 53-54
+  s_ac93a3bd87de13::t_184f31956c2de4 48,52,58
+nvim/lua/plugins/lsp.lua
+  s_ac93a3bd87de13::t_184f31956c2de4 198-199
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "49acf70b994a0f8209055dead6d8417b15c5d87b",
+  "prompts": {},
+  "sessions": {
+    "s_ac93a3bd87de13": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "90108e8a-7b02-4023-8262-bf447c8c51aa",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Jie Meng <jmengxy@gmail.com>"
+    }
+  }
+}
