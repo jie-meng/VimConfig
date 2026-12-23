@@ -58,7 +58,7 @@ section its prefix does not match, add it to `SECTIONS` in `cheatsheet.lua`. Buf
 (LSP, Markdown, nvim-tree) show up only in buffers where they are active.
 
 ### File and Search
-- `<Leader>w` - Toggle file tree
+- `<Space>w` - Toggle file tree
 - `<space>j` - Locate current file in tree
 - `<space>ff` - Find files
 - `<space>fg` - Find Git files
@@ -103,11 +103,10 @@ section its prefix does not match, add it to `SECTIONS` in `cheatsheet.lua`. Buf
 - `<space>tn` - Run nearest test
 - `<space>tf` - Run file tests
 - `<space>ts` - Run test suite
-- `<space>tc` - Copy test command
+- `<space>tl` - Run last test
 
 ### Code Formatting
 - `<Leader>fc` - Format code
-- `<Leader>cf` - C/C++ format
 
 ### C/C++ Development
 - `:A` - Switch between header (.h/.hpp) and source (.cpp/.cc/.cxx) files
