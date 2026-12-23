@@ -1,0 +1,21 @@
+docs/terminal-environment-checks.md
+  s_c101d783048ec0::t_aff78298d34543 1-87
+nvim/lua/plugins/utils.lua
+  s_c101d783048ec0::t_838e7091835ed6 391
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "0369c88b3d3bfadb66a672a10f479304808b773e",
+  "prompts": {},
+  "sessions": {
+    "s_c101d783048ec0": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "2d863733-2ef2-488c-ae28-8442b89e2bf0",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Jie Meng <jmengxy@gmail.com>"
+    }
+  }
+}
