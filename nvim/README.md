@@ -96,7 +96,7 @@ prefixes in the which-key `spec` in `lua/plugins/utils.lua`. Buffer-local keymap
 - `gi` - Go to implementation
 - `K` - Hover documentation
 - `<space>rn` - Rename
-- `[g` / `]g` - Previous/next diagnostic
+- `[d` / `]d` - Previous/next diagnostic
 
 ### Testing
 - `<space>tn` - Run nearest test
