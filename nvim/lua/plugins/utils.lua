@@ -18,9 +18,12 @@ return {
       -- the plugin dir, but nvim's rtp lookup expects queries/ at the rtp root.
       -- Adding the plugin's runtime/ subdir to rtp bridges that gap so nvim can
       -- find highlight queries for languages not bundled with nvim (python, json, …).
+      -- Append, don't prepend: for bundled languages (vim, lua, markdown, …) nvim's
+      -- own queries must win, since they match the parsers nvim ships with. The
+      -- plugin's queries may target newer parsers and fail with "Query error".
       local runtime_dir = vim.fn.stdpath('data') .. '/lazy/nvim-treesitter/runtime'
       if vim.uv.fs_stat(runtime_dir) then
-        vim.opt.rtp:prepend(runtime_dir)
+        vim.opt.rtp:append(runtime_dir)
       end
 
       -- setup() is optional (only needed to override install_dir).
