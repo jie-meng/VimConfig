@@ -1,0 +1,23 @@
+nvim/README.md
+  s_245e38c079832b::t_d43f04c4463dfb 100
+nvim/lua/config/cheatsheet.lua
+  s_245e38c079832b::t_fbdc318936cd26 36
+nvim/lua/plugins/lsp.lua
+  s_245e38c079832b::t_c3d025a64c7b3e 265-266
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "16ca11a260d3baa71924623079064254bfc4c4f0",
+  "prompts": {},
+  "sessions": {
+    "s_245e38c079832b": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "0f44894c-2b77-4464-b2ab-a8697ede43c1",
+        "model": "unknown"
+      },
+      "human_author": "Jie Meng <jmengxy@gmail.com>"
+    }
+  }
+}
