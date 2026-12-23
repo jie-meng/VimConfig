@@ -12,6 +12,9 @@ if jit and vim.fn.has("mac") == 1 then
   jit.off()
 end
 
+-- Track keymaps set by this config (must come before the modules below)
+require("config.cheatsheet").setup()
+
 -- Load configuration modules
 require("config.options")
 require("config.keymaps")

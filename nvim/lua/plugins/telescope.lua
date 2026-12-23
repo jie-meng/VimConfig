@@ -76,6 +76,7 @@ return {
     { "<space>fw", function()
         require("telescope.builtin").grep_string({ additional_args = function() return vim.deepcopy(rg_ignore_args) end })
       end, desc = "Grep current word" },
+    { "<space>fk", function() require("config.cheatsheet").search() end, desc = "Find my keymaps" },
   },
   config = function()
     local telescope = require("telescope")

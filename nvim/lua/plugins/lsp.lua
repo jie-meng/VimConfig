@@ -195,8 +195,8 @@ return {
           end
         end
 
-        vim.keymap.set("n", "q", close_and_return, { buffer = true, silent = true })
-        vim.keymap.set("n", "<Esc>", close_and_return, { buffer = true, silent = true })
+        vim.keymap.set("n", "q", close_and_return, { buffer = true, silent = true, desc = "Close list and return to editor" })
+        vim.keymap.set("n", "<Esc>", close_and_return, { buffer = true, silent = true, desc = "Close list and return to editor" })
       end
 
       -- Global keymaps and autocmds

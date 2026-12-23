@@ -76,7 +76,7 @@ autocmd("FileType", {
     callback = function()
         vim.cmd("wincmd J")
         -- Close quickfix with 'q' and return cursor to editor
-        vim.keymap.set("n", "q", ":cclose<CR>:wincmd p<CR>", { buffer = true, silent = true })
+        vim.keymap.set("n", "q", ":cclose<CR>:wincmd p<CR>", { buffer = true, silent = true, desc = "Close quickfix" })
     end,
 })
 

@@ -45,6 +45,17 @@ Maintains the same key mappings as the original Vim configuration:
 - `mb` / `me` - Move to beginning/end of line
 - `∆` / `˚` (Alt+J/K) - Move lines
 
+### Cheat Sheet
+- `<Space>?` - Show the keymaps defined in this config, grouped by prefix; `/` to
+  search, `q` or `<Esc>` to close
+- `<Space>fk` - Fuzzy search the same keymaps by key or description (Telescope)
+
+Vim built-ins (including ones only tweaked here, see `HIDDEN` in
+`lua/config/cheatsheet.lua`) and plugin defaults are left out. Both read the live keymaps, so
+they follow any change automatically. Give new keymaps a `desc`; name new
+prefixes in the which-key `spec` in `lua/plugins/utils.lua`. Buffer-local keymaps
+(LSP, Markdown, nvim-tree) show up only in buffers where they are active.
+
 ### File and Search
 - `<Leader>w` - Toggle file tree
 - `<space>j` - Locate current file in tree

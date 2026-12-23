@@ -172,7 +172,7 @@ return {
             else
               vim.cmd("wincmd p")
             end
-          end, { buffer = true, silent = true })
+          end, { buffer = true, silent = true, desc = "Close git status" })
         end,
       })
     end,

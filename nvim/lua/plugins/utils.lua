@@ -72,7 +72,7 @@ return {
       require("telescope").load_extension("textcase")
     end,
     keys = {
-      "ga", -- Default invocation prefix
+      { "ga", desc = "Change case" }, -- Default invocation prefix
       { "ga.", "<cmd>TextCaseOpenTelescope<CR>", mode = { "n", "x" }, desc = "Telescope" },
     },
     cmd = {
@@ -366,7 +366,36 @@ return {
       vim.o.timeoutlen = 300
     end,
     config = function()
-      require("which-key").setup({})
+      -- Prefix names, also used as section titles by config/cheatsheet.lua
+      require("which-key").setup({
+        spec = {
+          { "<space>c", group = "Code" },
+          { "<space>C", group = "Copilot" },
+          { "<space>d", group = "Diff" },
+          { "<space>f", group = "Find" },
+          { "<space>g", group = "Git" },
+          { "<space>G", group = "Search & replace" },
+          { "<space>m", group = "Project / Mermaid" },
+          { "<space>r", group = "Refactor" },
+          { "<space>s", group = "Split window" },
+          { "<space>t", group = "Test" },
+          { "<space>y", group = "Copy to clipboard" },
+          { "<leader>A", group = "AI completion" },
+          { "<leader>c", group = "Comment" },
+          { "<leader>f", group = "Format" },
+          { "<leader>h", group = "Git hunk", mode = { "n", "v" } },
+          { "<leader>l", group = "Lualine" },
+          { "<leader>L", group = "Lazy (plugins)" },
+          { "<leader>m", group = "Markdown / LSP" },
+          { "<leader>s", group = "Config" },
+          { "<leader>t", group = "Theme / Terminal / Toggle" },
+          { "ga", group = "Change case" },
+          { "m", group = "Move / File" },
+        },
+      })
     end,
+    keys = {
+      { "<space>?", function() require("config.cheatsheet").open() end, desc = "Cheat sheet (my keymaps)" },
+    },
   },
 }
