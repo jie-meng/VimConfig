@@ -196,10 +196,10 @@ return {
     vim.keymap.set({"n", "t", "v"}, "<S-F3>", reset_terminal_height, { desc = "Reset terminal height" })
 
     -- Easy navigation between terminal and other windows
-    vim.keymap.set("t", "<C-h>", "<C-\\><C-n><C-w>h", { desc = "Move to left window" })
-    vim.keymap.set("t", "<C-j>", "<C-\\><C-n><C-w>j", { desc = "Move to down window" })
-    vim.keymap.set("t", "<C-k>", "<C-\\><C-n><C-w>k", { desc = "Move to up window" })
-    vim.keymap.set("t", "<C-l>", "<C-\\><C-n><C-w>l", { desc = "Move to right window" })
+    vim.keymap.set("t", "<C-h>", "<C-\\><C-n><C-w>h", { desc = "Go to left window" })
+    vim.keymap.set("t", "<C-j>", "<C-\\><C-n><C-w>j", { desc = "Go to lower window" })
+    vim.keymap.set("t", "<C-k>", "<C-\\><C-n><C-w>k", { desc = "Go to upper window" })
+    vim.keymap.set("t", "<C-l>", "<C-\\><C-n><C-w>l", { desc = "Go to right window" })
 
     -- Terminal autocmds setup
     local function setup_terminal_autocmds()

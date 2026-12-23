@@ -53,7 +53,8 @@ Maintains the same key mappings as the original Vim configuration:
 Vim built-ins (including ones only tweaked here, see `HIDDEN` in
 `lua/config/cheatsheet.lua`) and plugin defaults are left out. Both read the live keymaps, so
 they follow any change automatically. Give new keymaps a `desc`; name new
-prefixes in the which-key `spec` in `lua/plugins/utils.lua`. Buffer-local keymaps
+prefixes in the which-key `spec` in `lua/plugins/utils.lua`. To put a key in a
+section its prefix does not match, add it to `SECTIONS` in `cheatsheet.lua`. Buffer-local keymaps
 (LSP, Markdown, nvim-tree) show up only in buffers where they are active.
 
 ### File and Search

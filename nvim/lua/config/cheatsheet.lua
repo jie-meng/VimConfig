@@ -4,7 +4,7 @@
 -- Nothing is listed by hand: setup() notes which keymaps are set from files
 -- under this config, and open() reads the live keymap tables and keeps those.
 -- Vim built-ins and plugin defaults are left out. Section titles come from the
--- which-key groups in lua/plugins/utils.lua.
+-- which-key groups in lua/plugins/utils.lua, except for the keys in SECTIONS.
 
 local M = {}
 
@@ -22,6 +22,22 @@ end
 
 -- Characters macOS types for Option+key, shown as the keys to press
 local KEY_LABELS = { ["∆"] = "Alt+J", ["˚"] = "Alt+K" }
+
+-- Keys whose prefix is missing or says little about what they do. Keys not listed
+-- here go by their prefix. "i|" limits an entry to that mode.
+local SECTIONS = {
+  ["Window / Buffer"] = {
+    "<C-h>", "<C-j>", "<C-k>", "<C-l>", "<Space>sv", "<Space>sh",
+    "<Leader>.", "<Leader>,", "<Leader>=", "<Leader>-", "<Leader>[", "<Leader>]",
+  },
+  ["Terminal"] = { "<F2>", "<F3>", "<S-F3>" },
+  ["Copilot"] = { "i|<C-l>", "<C-.>", "<C-,>", "<C-/>" },
+  ["LSP"] = {
+    "gd", "gi", "gr", "gt", "gR", "gs", "gS", "K", "[d", "]d", "<Space>e", "<Space>rn",
+    "<Space>ca", "<Space>cf", "<Space>mr", "<Leader>mc", "<Leader>mh",
+  },
+  ["Git hunk"] = { "g[", "g]", "ih", "<Leader>tb", "<Leader>td" },
+}
 
 -- ["g" or "b" (buffer-local) .. raw lhs] = { [mode .. desc] = true }
 local ours = {}
@@ -64,11 +80,14 @@ local function record_lazy_keys()
   end
 end
 
+-- Keys like <C-h> have two raw forms; the alternate one is what vim.keycode() returns.
+local function raw_lhs(keymap) return keymap.lhsrawalt or keymap.lhsraw end
+
 -- keymap: an entry of nvim_get_keymap() / nvim_buf_get_keymap(). The description
 -- has to match too, as a plugin may have replaced our mapping on the same key.
 local function is_ours(keymap)
-  if keymap.buffer == 0 and HIDDEN[keymap.lhsraw] then return false end
-  local modes = ours[(keymap.buffer ~= 0 and "b" or "g") .. keymap.lhsraw]
+  if keymap.buffer == 0 and HIDDEN[raw_lhs(keymap)] then return false end
+  local modes = ours[(keymap.buffer ~= 0 and "b" or "g") .. raw_lhs(keymap)]
   local found = false
   if modes and (keymap.callback or (keymap.rhs or "") ~= "") then
     each_mode(keymap.mode, function(m) found = found or modes[m .. (keymap.desc or "")] == true end)
@@ -86,10 +105,24 @@ local function group_names()
   return names
 end
 
+-- Resolved on use, as <Leader> is not set yet when this file loads
+local function section_overrides()
+  local titles = {}
+  for title, keys in pairs(SECTIONS) do
+    for _, key in ipairs(keys) do
+      local mode, lhs = key:match("^(%a|)(.+)$")
+      lhs = (lhs or key):gsub("<Leader>", function() return vim.g.mapleader or "\\" end)
+      titles[(mode or "") .. vim.keycode(lhs)] = title
+    end
+  end
+  return titles
+end
+
 -- Returns a list of { title, items = { { key, modes, desc } } }
 local function collect()
   record_lazy_keys()
   local names = group_names()
+  local overrides = section_overrides()
   local sections, by_title, by_item = {}, {}, {}
 
   local function add(keymap, mode)
@@ -102,18 +135,12 @@ local function collect()
       return
     end
 
-    local title
-    if keymap.buffer ~= 0 then
-      title = "This buffer"
+    local raw = raw_lhs(keymap)
+    local title = overrides[mode .. "|" .. raw] or overrides[raw]
+    for len = #raw, 1, -1 do
+      title = title or names[raw:sub(1, len)]
     end
-    for len = #keymap.lhsraw - 1, 1, -1 do
-      local name = names[keymap.lhsraw:sub(1, len)]
-      if name then
-        title = name
-        break
-      end
-    end
-    title = title or "General"
+    title = title or (keymap.buffer ~= 0 and "This buffer" or "General")
 
     local section = by_title[title]
     if not section then
