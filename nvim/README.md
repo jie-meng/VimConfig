@@ -97,7 +97,7 @@ section its prefix does not match, add it to `SECTIONS` in `cheatsheet.lua`. Buf
 - `gi` - Go to implementation
 - `K` - Hover documentation
 - `<space>rn` - Rename
-- `[d` / `]d` - Previous/next diagnostic
+- `[e` / `]e` - Previous/next diagnostic
 
 ### Testing
 - `<space>tn` - Run nearest test
