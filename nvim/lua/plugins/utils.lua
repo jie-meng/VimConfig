@@ -388,7 +388,7 @@ return {
           { "<leader>L", group = "Lazy (plugins)" },
           { "<leader>m", group = "Markdown / LSP" },
           { "<leader>s", group = "Config" },
-          { "<leader>t", group = "Theme / Terminal / Toggle" },
+          { "<leader>t", group = "Theme / Toggle" },
           { "ga", group = "Change case" },
           { "m", group = "Move / File" },
         },

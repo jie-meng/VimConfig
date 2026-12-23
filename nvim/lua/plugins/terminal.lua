@@ -161,16 +161,6 @@ return {
       end
     end
 
-    -- Helper function to send command to terminal
-    local function send_terminal_command(command, delay)
-      delay = delay or 100
-      vim.defer_fn(function()
-        if vim.bo.buftype == "terminal" then
-          vim.api.nvim_feedkeys(command .. "\r", "t", false)
-        end
-      end, delay)
-    end
-
     -- Key mappings
     -- F2: Toggle terminal (like original vim config)
     vim.keymap.set({"n", "v"}, "<F2>", toggle_terminal, { desc = "Toggle terminal" })
@@ -210,43 +200,6 @@ return {
     vim.keymap.set("t", "<C-j>", "<C-\\><C-n><C-w>j", { desc = "Move to down window" })
     vim.keymap.set("t", "<C-k>", "<C-\\><C-n><C-w>k", { desc = "Move to up window" })
     vim.keymap.set("t", "<C-l>", "<C-\\><C-n><C-w>l", { desc = "Move to right window" })
-
-    -- Quick environment check commands
-    vim.keymap.set("n", "<leader>te", function()
-      toggle_terminal()
-      send_terminal_command("echo $VIRTUAL_ENV")
-    end, { desc = "Terminal: Check Python venv" })
-
-    vim.keymap.set("n", "<leader>tp", function()
-      toggle_terminal()
-      send_terminal_command("which python && python --version")
-    end, { desc = "Terminal: Check Python path" })
-
-    vim.keymap.set("n", "<leader>ti", function()
-      toggle_terminal()
-      send_terminal_command("echo $IDF_PATH && idf.py --version")
-    end, { desc = "Terminal: Check ESP-IDF environment" })
-
-    -- Debug environment variables
-    vim.keymap.set("n", "<leader>td", function()
-      local virtual_env = vim.env.VIRTUAL_ENV
-      local conda_env = vim.env.CONDA_DEFAULT_ENV
-      local idf_path = vim.env.IDF_PATH
-      local idf_tools_path = vim.env.IDF_TOOLS_PATH
-      local path = vim.env.PATH
-
-      print("=== Environment Debug ===")
-      print("VIRTUAL_ENV: " .. (virtual_env or "not set"))
-      print("CONDA_DEFAULT_ENV: " .. (conda_env or "not set"))
-      print("IDF_PATH: " .. (idf_path or "not set"))
-      print("IDF_TOOLS_PATH: " .. (idf_tools_path or "not set"))
-      print("PATH contains venv: " .. (path and path:find("venv") and "yes" or "no"))
-      print("PATH contains esp: " .. (path and path:find("esp") and "yes" or "no"))
-      print("Current shell: " .. vim.o.shell)
-
-      toggle_terminal()
-      send_terminal_command("env | grep -E '(VIRTUAL_ENV|CONDA|IDF_|ESP_|PATH)'", 200)
-    end, { desc = "Terminal: Debug environment" })
 
     -- Terminal autocmds setup
     local function setup_terminal_autocmds()
