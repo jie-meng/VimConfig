@@ -263,11 +263,22 @@ Sync project configurations to system `~/.config/nvim/`:
 
 This script performs a direct overwrite update (no backup is created).
 
+### Plugin versions (`lazy-lock.json`)
+`lazy-lock.json` pins the exact version of every plugin. Lazy.nvim updates the
+copy in `~/.config/nvim/`, so after installing, updating or removing plugins,
+copy it back and commit it. Otherwise the next sync overwrites it with the old one:
+```bash
+cp ~/.config/nvim/lazy-lock.json ./lazy-lock.json
+```
+
+To install exactly the pinned versions, run `:Lazy restore`.
+
 ## 📁 Directory Structure
 
 ```
 nvim/
 ├── init.lua                 # Entry point
+├── lazy-lock.json           # Pinned plugin versions
 ├── lua/
 │   ├── config/
 │   │   ├── options.lua                 # Basic options
