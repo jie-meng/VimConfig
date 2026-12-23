@@ -1,0 +1,21 @@
+nvim/README.md
+  s_c101d783048ec0::t_4b7be548139e85 266-275,281
+nvim/lazy-lock.json
+  s_c101d783048ec0::t_049ea7f734a385 1-44
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "2f047251aae20db98d3706eede5dbb450c6f7b9b",
+  "prompts": {},
+  "sessions": {
+    "s_c101d783048ec0": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "2d863733-2ef2-488c-ae28-8442b89e2bf0",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Jie Meng <jmengxy@gmail.com>"
+    }
+  }
+}
