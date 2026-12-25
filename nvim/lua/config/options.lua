@@ -32,12 +32,10 @@ opt.termguicolors = true
 opt.splitbelow = true
 
 -- Font (for GUI)
-if vim.fn.has("gui_running") then
-    if vim.fn.has("macunix") then
-        opt.guifont = "Monaco:h12"
-    elseif vim.fn.has("unix") then
-        opt.guifont = "Ubuntu Mono 12"
-    end
+if vim.fn.has("macunix") == 1 then
+    opt.guifont = "Monaco:h12"
+elseif vim.fn.has("unix") == 1 then
+    opt.guifont = "Ubuntu Mono:h12"
 end
 
 -- Cursor line and column
