@@ -293,7 +293,8 @@ Plug 'normen/vim-pio'
 call plug#end()
 
 "" <colorscheme>
-colorscheme gruvbox
+"" silent!: not installed yet when the install script runs :PlugInstall
+silent! colorscheme gruvbox
 " colorscheme molokai
 " colorscheme deus
 " colorscheme ayu
