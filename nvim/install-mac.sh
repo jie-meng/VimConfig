@@ -57,6 +57,12 @@ if ! command -v fzf &> /dev/null; then
     brew install fzf
 fi
 
+# tree-sitter CLI (nvim-treesitter needs it to build parsers)
+if ! command -v tree-sitter &> /dev/null; then
+    echo -e "${YELLOW}Installing tree-sitter-cli (for syntax highlighting)...${NC}"
+    brew install tree-sitter-cli
+fi
+
 # plantuml (for PlantUML preview)
 if ! command -v plantuml &> /dev/null; then
     echo -e "${YELLOW}Installing plantuml...${NC}"
@@ -67,7 +73,11 @@ fi
 echo -e "${GREEN}Installing im-select (for input method switching)...${NC}"
 if ! command -v im-select &> /dev/null; then
     brew tap daipeihust/tap
-    brew install im-select
+    # Homebrew refuses formulae from third-party taps until they are trusted.
+    # Older versions have no "trust" command and don't need it.
+    brew trust --formula daipeihust/tap/im-select 2> /dev/null || true
+    brew install daipeihust/tap/im-select \
+        || echo -e "${YELLOW}im-select could not be installed, skipping (optional).${NC}"
 else
     echo -e "${YELLOW}im-select is already installed.${NC}"
 fi
@@ -80,14 +90,14 @@ if (command -v fc-list &> /dev/null && fc-list | grep -qi "JetBrainsMono Nerd Fo
     || ls /Library/Fonts 2>/dev/null | grep -qi "JetBrainsMonoNerdFont"; then
     echo -e "${YELLOW}JetBrains Mono Nerd Font is already installed.${NC}"
 else
-    brew tap homebrew/cask-fonts
     brew install --cask font-jetbrains-mono-nerd-font
     echo -e "${GREEN}JetBrains Mono Nerd Font installed.${NC}"
 fi
 
-# Create config directory
-echo -e "${GREEN}Creating Neovim config directory...${NC}"
-mkdir -p ~/.config/nvim
+# Node.js is left to the user, as it is often managed by nvm, fnm, etc.
+if ! command -v node &> /dev/null; then
+    echo -e "${YELLOW}Node.js not found. Copilot, Markdown preview and some language servers need it.${NC}"
+fi
 
 # Get the directory of this script
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -107,12 +117,13 @@ echo -e "${GREEN}✓ Neovim${NC}"
 echo -e "${GREEN}✓ ripgrep (text search)${NC}"
 echo -e "${GREEN}✓ fd (file search)${NC}"
 echo -e "${GREEN}✓ fzf (fuzzy search)${NC}"
+echo -e "${GREEN}✓ tree-sitter CLI (syntax highlighting)${NC}"
 echo ""
 echo -e "${BLUE}=== What you may need to install later ===${NC}"
 echo -e "${YELLOW}- Additional language servers via :Mason (Rust, Go, etc.)${NC}"
 echo -e "${YELLOW}- Code formatters (prettier, autopep8, stylua, etc.)${NC}"
 echo -e "${YELLOW}- Git (usually pre-installed on macOS)${NC}"
-echo -e "${YELLOW}- Node.js/Python3 (if you need specific language support)${NC}"
+echo -e "${YELLOW}- Node.js (Copilot, Markdown preview, some language servers), Python3${NC}"
 echo ""
 echo -e "${BLUE}=== How to configure JetBrains Nerd Font in iTerm2 ===${NC}"
 echo -e "${YELLOW}1. Open iTerm2 Preferences (Cmd + ,)${NC}"

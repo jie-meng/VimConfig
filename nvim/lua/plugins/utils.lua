@@ -6,8 +6,8 @@ return {
   -- Syntax highlighting - replaces vim-polyglot
   -- nvim-treesitter (main branch) is a full rewrite for nvim 0.12+.
   -- It no longer owns highlight/indent activation — those are nvim-native.
-  -- The plugin only installs parsers/queries. Parser installation is handled
-  -- by the build hook `:TSUpdate`; no Lua install() call is needed at startup.
+  -- The plugin only installs parsers/queries. The build hook `:TSUpdate` updates
+  -- installed parsers; missing ones are installed by install() below.
   {
     "nvim-treesitter/nvim-treesitter",
     branch = "main",
@@ -30,6 +30,17 @@ return {
       local ok, ts = pcall(require, "nvim-treesitter")
       if ok and type(ts.setup) == "function" then
         ts.setup()
+      end
+
+      -- Installs in the background and skips parsers that are already there.
+      -- Needs the tree-sitter CLI. The languages bundled with nvim (c, diff, lua,
+      -- markdown, query, vim, vimdoc) are left out on purpose, see above.
+      if ok and vim.fn.executable("tree-sitter") == 1 then
+        ts.install({
+          "bash", "c_sharp", "cpp", "css", "go", "groovy", "html", "java",
+          "javascript", "json", "kotlin", "make", "python", "ruby", "rust",
+          "scss", "swift", "toml", "tsx", "typescript", "xml", "yaml",
+        })
       end
     end,
   },

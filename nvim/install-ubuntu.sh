@@ -25,31 +25,63 @@ fi
 echo -e "${GREEN}Updating package list...${NC}"
 sudo apt-get update
 
-# Install Neovim
-echo -e "${GREEN}Installing Neovim...${NC}"
-# Install the latest stable Neovim from official PPA
-sudo apt-get install -y software-properties-common
-sudo add-apt-repository ppa:neovim-ppa/stable -y
-sudo apt-get update
-sudo apt-get install -y neovim
-
 # Install essential dependencies
+# - build-essential: C compiler and make, to build parsers and native plugins
+# - xclip/wl-clipboard: y, d and p use the system clipboard (X11/Wayland)
 echo -e "${GREEN}Installing essential dependencies...${NC}"
 sudo apt-get install -y \
+    build-essential \
     curl \
+    git \
+    ripgrep \
+    unzip \
     wget \
-    unzip
+    wl-clipboard \
+    xclip
 
-# Install ripgrep (for telescope live_grep)
-echo -e "${GREEN}Installing ripgrep (for text search)...${NC}"
-if ! command -v rg &> /dev/null; then
-    # Install from GitHub releases for latest version
-    RG_VERSION=$(curl -s "https://api.github.com/repos/BurntSushi/ripgrep/releases/latest" | grep '"tag_name":' | sed -E 's/.*"([^"]+)".*/\1/')
-    curl -LO "https://github.com/BurntSushi/ripgrep/releases/download/${RG_VERSION}/ripgrep_${RG_VERSION}_amd64.deb"
-    sudo dpkg -i "ripgrep_${RG_VERSION}_amd64.deb"
-    rm "ripgrep_${RG_VERSION}_amd64.deb"
-else
-    echo -e "${YELLOW}ripgrep is already installed.${NC}"
+# Names used by the release files of Neovim and tree-sitter
+case "$(uname -m)" in
+    x86_64)
+        NVIM_ARCH="x86_64"
+        TS_ARCH="x64"
+        ;;
+    aarch64 | arm64)
+        NVIM_ARCH="arm64"
+        TS_ARCH="arm64"
+        ;;
+    *)
+        echo -e "${RED}Unsupported architecture: $(uname -m)${NC}"
+        exit 1
+        ;;
+esac
+
+TMP_DIR="$(mktemp -d)"
+trap 'rm -rf "$TMP_DIR"' EXIT
+
+# Install Neovim from the official release: this config needs 0.12+, and the
+# versions in apt and the Neovim PPA are older.
+echo -e "${GREEN}Installing Neovim...${NC}"
+NVIM_DIR="nvim-linux-${NVIM_ARCH}"
+curl -fL -o "$TMP_DIR/nvim.tar.gz" \
+    "https://github.com/neovim/neovim/releases/latest/download/${NVIM_DIR}.tar.gz"
+sudo rm -rf "/opt/${NVIM_DIR}"
+sudo tar -C /opt -xzf "$TMP_DIR/nvim.tar.gz"
+sudo ln -sf "/opt/${NVIM_DIR}/bin/nvim" /usr/local/bin/nvim
+
+# Install the tree-sitter CLI (nvim-treesitter needs it to build parsers)
+if ! command -v tree-sitter &> /dev/null; then
+    echo -e "${GREEN}Installing tree-sitter CLI (for syntax highlighting)...${NC}"
+    curl -fL -o "$TMP_DIR/tree-sitter.gz" \
+        "https://github.com/tree-sitter/tree-sitter/releases/latest/download/tree-sitter-linux-${TS_ARCH}.gz"
+    gunzip "$TMP_DIR/tree-sitter.gz"
+    chmod +x "$TMP_DIR/tree-sitter"
+    # The release binary needs a recent glibc (Ubuntu 24.04+)
+    if "$TMP_DIR/tree-sitter" --version &> /dev/null; then
+        sudo install -m 755 "$TMP_DIR/tree-sitter" /usr/local/bin/tree-sitter
+    else
+        echo -e "${YELLOW}The tree-sitter CLI does not run on this system. For more syntax highlighting,${NC}"
+        echo -e "${YELLOW}build it with Rust: cargo install --locked tree-sitter-cli${NC}"
+    fi
 fi
 
 # Install fd (for telescope find_files)
@@ -58,7 +90,7 @@ if ! command -v fd &> /dev/null; then
     sudo apt-get install -y fd-find
     # Create symlink for fd command
     mkdir -p ~/.local/bin
-    ln -sf $(which fdfind) ~/.local/bin/fd
+    ln -sf "$(command -v fdfind)" ~/.local/bin/fd
 else
     echo -e "${YELLOW}fd is already installed.${NC}"
 fi
@@ -88,9 +120,10 @@ if [[ ":$PATH:" != *":$HOME/.local/bin:"* ]]; then
     export PATH="$HOME/.local/bin:$PATH"
 fi
 
-# Create config directory
-echo -e "${GREEN}Creating Neovim config directory...${NC}"
-mkdir -p ~/.config/nvim
+# Node.js is left to the user: Copilot needs a newer version than apt often has
+if ! command -v node &> /dev/null; then
+    echo -e "${YELLOW}Node.js not found. Copilot, Markdown preview and some language servers need it.${NC}"
+fi
 
 # Get the directory of this script
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -110,12 +143,15 @@ echo -e "${GREEN}✓ Neovim${NC}"
 echo -e "${GREEN}✓ ripgrep (text search)${NC}"
 echo -e "${GREEN}✓ fd (file search)${NC}"
 echo -e "${GREEN}✓ fzf (fuzzy search)${NC}"
+if command -v tree-sitter &> /dev/null; then
+    echo -e "${GREEN}✓ tree-sitter CLI (syntax highlighting)${NC}"
+fi
 echo ""
 echo -e "${BLUE}=== What you may need to install later ===${NC}"
 echo -e "${YELLOW}- Additional language servers via :Mason (Rust, Go, etc.)${NC}"
 echo -e "${YELLOW}- Code formatters (prettier, autopep8, stylua, etc.)${NC}"
 echo -e "${YELLOW}- Git (usually pre-installed)${NC}"
-echo -e "${YELLOW}- Node.js/Python3 (if you need specific language support)${NC}"
+echo -e "${YELLOW}- Node.js (Copilot, Markdown preview, some language servers), Python3${NC}"
 echo ""
 echo -e "${BLUE}=== Next Steps ===${NC}"
 echo -e "${YELLOW}1. Reload your shell: source ~/.bashrc${NC}"
