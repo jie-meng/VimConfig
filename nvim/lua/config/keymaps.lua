@@ -133,8 +133,17 @@ keymap.set("n", "<Space>W", function()
   vim.notify("wrap: " .. (new_wrap and "on" or "off"))
 end, { desc = "Toggle line wrap" })
 
--- Clear search highlight
-keymap.set("n", "<Esc>", ":noh<CR>", { desc = "Clear search highlight" })
+-- Clear search highlight and close floats attached to this window (diagnostics)
+keymap.set("n", "<Esc>", function()
+  vim.cmd("nohlsearch")
+  local win = vim.api.nvim_get_current_win()
+  for _, float in ipairs(vim.api.nvim_tabpage_list_wins(0)) do
+    local config = vim.api.nvim_win_get_config(float)
+    if config.relative ~= "" and config.win == win then
+      vim.api.nvim_win_close(float, true)
+    end
+  end
+end, { desc = "Clear search highlight, close floats" })
 
 -- Disable F1-F12 in insert mode
 for i = 1, 12 do

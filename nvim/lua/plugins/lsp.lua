@@ -185,16 +185,6 @@ return {
         vim.cmd("checkhealth vim.lsp")
       end, { desc = "Check LSP health" })
 
-      vim.keymap.set("n", "<Esc>", function()
-        local win = vim.api.nvim_get_current_win()
-        for _, float in ipairs(vim.api.nvim_tabpage_list_wins(0)) do
-          local config = vim.api.nvim_win_get_config(float)
-          if config.relative ~= "" and config.win == win then
-            vim.api.nvim_win_close(float, true)
-          end
-        end
-      end, { desc = "Close diagnostic float" })
-
       vim.api.nvim_create_autocmd("FileType", {
         pattern = "qf",
         callback = setup_quickfix_keymaps,
