@@ -1,0 +1,21 @@
+nvim/lua/plugins/formatting.lua
+  s_6a6872addf8c6c::t_ce7e9071101ab2 10,84
+nvim/lua/plugins/git.lua
+  s_6a6872addf8c6c::t_21e6761b6586d1 51,57
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "b00020db2768d8cb737d905111c76b807c4789b3",
+  "prompts": {},
+  "sessions": {
+    "s_6a6872addf8c6c": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "c1c1c1bf-3e7b-4028-98ff-0921eca92bbb",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Jie Meng <jmengxy@gmail.com>"
+    }
+  }
+}
