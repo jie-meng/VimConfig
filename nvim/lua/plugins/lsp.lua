@@ -70,25 +70,7 @@ return {
 
           -- Wait for clients to fully stop, then perform thorough restart
           vim.defer_fn(function()
-            -- Get current buffer and all visible buffers
             local current_buf = vim.api.nvim_get_current_buf()
-            local visible_buffers = {}
-
-            -- Collect all buffers that are currently visible in any window
-            for _, win in ipairs(vim.api.nvim_list_wins()) do
-              local buf = vim.api.nvim_win_get_buf(win)
-              visible_buffers[buf] = true
-            end
-
-            -- Close only invisible buffers with empty buftype (normal editing buffers)
-            for _, buf in ipairs(vim.api.nvim_list_bufs()) do
-              if not visible_buffers[buf] and vim.api.nvim_buf_is_loaded(buf) then
-                -- Only close normal editing buffers (empty buftype), keep terminals, help, etc.
-                if vim.bo[buf].buftype == '' then
-                  pcall(vim.api.nvim_buf_delete, buf, { force = true })
-                end
-              end
-            end
 
             -- Clear all LSP-related autocommands and state for current buffer
             pcall(vim.api.nvim_clear_autocmds, { buffer = current_buf, group = "LspFormatOnSave" })
@@ -96,14 +78,13 @@ return {
             -- Clear diagnostic cache for current buffer
             vim.diagnostic.reset(nil, current_buf)
 
-            -- Re-enable all language servers
-            local language_servers = { "lua_ls", "ts_ls", "pyright", "clangd", "sourcekit", "ruby_lsp", "jdtls", "kotlin_language_server", "roslyn_ls" }
-            for _, server in ipairs(language_servers) do
-              pcall(vim.lsp.enable, server)
+            -- enable() attaches fresh clients to every loaded buffer. Don't delete or
+            -- reload buffers here: that would throw away unsaved changes.
+            for _, server in ipairs(stopped_clients) do
+              if vim.lsp.is_enabled(server) then
+                vim.lsp.enable(server)
+              end
             end
-
-            -- Reload current buffer to trigger fresh LSP attachment
-            pcall(function() vim.cmd("silent! edit!") end)
 
             -- Send workspace refresh to preserved clients
             vim.defer_fn(function()
@@ -293,19 +274,11 @@ return {
         vim.keymap.set("n", "<space>rn", vim.lsp.buf.rename, vim.tbl_extend("force", opts, { desc = "Rename" }))
         vim.keymap.set("n", "<space>ca", vim.lsp.buf.code_action, vim.tbl_extend("force", opts, { desc = "Code action" }))
         vim.keymap.set("n", "<space>cf", function()
-          -- Special handling for Python with autopep8
+          -- pyright has no formatter: use autopep8 through conform, which works on
+          -- the buffer, so unsaved changes are kept
           if client.name == "pyright" then
-            local current_file = vim.api.nvim_buf_get_name(bufnr)
             if vim.fn.executable("autopep8") == 1 then
-              -- Save current cursor position
-              local cursor_pos = vim.api.nvim_win_get_cursor(0)
-              -- Run autopep8
-              vim.fn.system(string.format("autopep8 --in-place --aggressive --aggressive %s", vim.fn.shellescape(current_file)))
-              -- Reload the buffer
-              vim.cmd("edit!")
-              -- Restore cursor position
-              pcall(vim.api.nvim_win_set_cursor, 0, cursor_pos)
-              vim.notify("Python file formatted with autopep8", vim.log.levels.INFO)
+              require("conform").format({ bufnr = bufnr, async = true })
             else
               vim.notify("autopep8 not found. Install with: pip install autopep8", vim.log.levels.WARN)
             end

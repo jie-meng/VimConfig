@@ -101,11 +101,14 @@ autocmd("BufReadPost", {
     end,
 })
 
--- Trim whitespace on save
+-- Trim whitespace on save, except where trailing spaces have a meaning:
+-- line breaks in Markdown, context lines in diffs
+local keep_trailing_space = { markdown = true, diff = true }
 autocmd("BufWritePre", {
     callback = function()
+        if keep_trailing_space[vim.bo.filetype] then return end
         local save_cursor = vim.fn.getpos(".")
-        vim.cmd([[%s/\s\+$//e]])
+        vim.cmd([[keeppatterns %s/\s\+$//e]])
         vim.fn.setpos(".", save_cursor)
     end,
 })

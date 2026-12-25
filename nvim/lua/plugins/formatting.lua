@@ -24,7 +24,7 @@ return {
       --   filetypes = { "python" },
       --   formatter = "autopep8",
       --   auto_format_on_save = false,
-      --   formatter_args = { "--in-place", "--aggressive", "--aggressive", "$FILENAME" },
+      --   formatter_args = { "--aggressive", "--aggressive", "-" },
       -- },
     }
 
@@ -69,7 +69,9 @@ return {
 
     -- Add remaining formatter configurations
     formatters.autopep8 = {
-      args = { "--in-place", "--aggressive", "--aggressive", "$FILENAME" },
+      -- Read stdin, write stdout. With --in-place the file on disk would change
+      -- behind the buffer's back.
+      args = { "--aggressive", "--aggressive", "-" },
     }
 
     require("conform").setup({

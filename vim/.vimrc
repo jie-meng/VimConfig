@@ -588,17 +588,20 @@ map <space>Co :Copilot signout<CR>
 command! PrettierFormat call s:FormatWithPrettier()
 command! Autopep8Format call s:FormatWithAutopep8()
 
+" The formatters below work on the file on disk, so save first: edit! would
+" otherwise throw away unsaved changes. abort stops here if saving fails.
+
 " Function to format with Prettier
-function! s:FormatWithPrettier()
-  let l:current_file = expand('%:p')
-  call system('npx prettier --write ' . l:current_file)
+function! s:FormatWithPrettier() abort
+  update
+  call system('npx prettier --write ' . shellescape(expand('%:p')))
   edit!
 endfunction
 
 " Function to format with Autopep8
-function! s:FormatWithAutopep8()
-  let l:current_file = expand('%:p')
-  call system('autopep8 --in-place --aggressive --aggressive ' . l:current_file)
+function! s:FormatWithAutopep8() abort
+  update
+  call system('autopep8 --in-place --aggressive --aggressive ' . shellescape(expand('%:p')))
   edit!
 endfunction
 
