@@ -10,7 +10,7 @@ This is a modern Lua-based Neovim configuration migrated from the original Vim c
 - ⚡ **LSP Support**: Native LSP + Mason (replaces vim-lsp)
 - 🔧 **Auto Completion**: nvim-cmp (replaces asyncomplete)
 - 🎯 **Code Formatting**: conform.nvim (replaces manual formatting)
-- 🧪 **Test Integration**: neotest (replaces vim-test)
+- 🧪 **Test Integration**: built-in runner that sends commands to the terminal (replaces vim-test)
 - 📝 **Comments**: Comment.nvim (replaces nerdcommenter)
 - 🎭 **Git Integration**: Gitsigns + vim-fugitive
 - 🤖 **AI Assistant**: GitHub Copilot / Minuet AI (switchable)
@@ -27,7 +27,7 @@ This is a modern Lua-based Neovim configuration migrated from the original Vim c
 | vim-lsp | nvim-lspconfig | LSP client |
 | asyncomplete | nvim-cmp | Auto completion |
 | nerdcommenter | Comment.nvim | Code comments |
-| vim-test | neotest | Test runner |
+| vim-test | custom (`lua/config/testing.lua`) | Test runner |
 | tagbar | aerial.nvim | Code outline |
 | greplace | nvim-spectre | Global replace |
 | vim-caser | text-case.nvim | Case conversion |
@@ -79,6 +79,8 @@ section its prefix does not match, add it to `SECTIONS` in `cheatsheet.lua`. Buf
 - `<space>gs` - Git status
 - `<space>gc` - Git commit
 - `<space>gb` - Git blame
+- `<space>gm` - Git move (type the new path)
+- `<space>gr` - Git delete (press Enter to confirm)
 - `<space>gd` - Git diff
 - `g[` / `g]` - Previous/next Git hunk (gitsigns, in normal buffer)
 - `<space>go` - Open Diffview (repo-wide diff)
@@ -123,9 +125,10 @@ Place the cursor on that line and press `<Leader>mi` — the path will be
 recognized, the file copied into `<basename>.assets/`, and the line
 rewritten as `![alt](<basename>.assets/file.ext)`.
 
-- `<Leader>mi` - **Paste image**. Reads the current line, finds an image
-  path, copies it into `<basename>.assets/` next to the current `.md`
-  file, and replaces the path with a Markdown image link.
+- `<Leader>mi` - **Paste image, video or audio**. Reads the current line, finds
+  a media path, copies it into `<basename>.assets/` next to the current `.md`
+  file, and replaces the path with a Markdown image link (or a
+  `<video>` / `<audio>` tag).
 
   Recognized inputs on the line (in priority order):
     1. an existing `![alt](path)` link
@@ -133,10 +136,9 @@ rewritten as `![alt](<basename>.assets/file.ext)`.
     3. a bare absolute path (`/Users/...`, `~/Downloads/...`)
     4. a `file://` URL (percent-decoded)
 
-  Image detection: extension whitelist (`png/jpg/jpeg/gif/webp/bmp/svg/`
-  `tiff/tif/ico/avif/heic/heif`, **case-insensitive** — `PNG`, `Png`,
-  `png` all work). If the extension is missing or unusual, the file is
-  also content-sniffed via magic numbers.
+  Files are recognized by extension, **case-insensitive** (`PNG`, `Png` and
+  `png` all work). Images: `png/jpg/jpeg/gif/webp/bmp/svg/tiff/tif/ico/avif/`
+  `heic/heif`. For video and audio, see `lua/config/markdown.lua`.
 
 - `<Leader>mz` - **Picture zoom**. Resize the image reference on the
   current line. Prompts for a zoom percentage (default `50`) and rewrites
@@ -199,8 +201,9 @@ default (option 1) on the next run.
 
 **Styling** (theme chosen at render time, further controlled via config):
 - Built-in themes: `default`, `neutral`, `dark`, `forest` (via mmdc `-t`).
-- Custom style: create `~/.config/nvim/mermaid.config.json` (a mermaid config
-  with `theme` / `themeVariables` / fonts). When it exists, a `custom` theme
+- Custom style: create `mermaid.config.json` in this `nvim/` directory and sync
+  (a mermaid config with `theme` / `themeVariables` / fonts). Don't create it in
+  `~/.config/nvim/`: the next sync would delete it. When it exists, a `custom` theme
   becomes available in the style prompt. Its `theme` field overrides `-t`.
 
 Tweak defaults (scale, background, width/height, config/css file) in
@@ -222,7 +225,7 @@ The configuration supports two AI completion providers:
 - `:AICompletionProviderStatus` - Show current provider
 
 #### Copilot (when active)
-- `<Tab>` - Accept Copilot suggestion (Insert mode)
+- `<C-l>` - Accept Copilot suggestion (Insert mode)
 - `<C-.>` - Next Copilot suggestion (Insert mode)
 - `<C-,>` - Previous Copilot suggestion (Insert mode)
 - `<C-/>` - Dismiss Copilot suggestion (Insert mode)
@@ -240,6 +243,15 @@ The configuration supports two AI completion providers:
 - `<C-i>` - Dismiss Minuet suggestion (Insert mode)
 
 ## 🛠 Installation
+
+Requires Neovim 0.12+. The scripts install it, along with the tools the config
+relies on. [Node.js](https://nodejs.org/) is not installed for you; Copilot,
+Markdown preview and some language servers need it.
+
+Syntax highlighting for most languages needs the `tree-sitter` CLI and a C
+compiler. Parsers are then installed in the background on startup (see the list
+in `lua/plugins/utils.lua`). On Ubuntu older than 24.04 the CLI has to be built
+with `cargo install --locked tree-sitter-cli`.
 
 ### macOS
 ```bash
@@ -284,9 +296,15 @@ nvim/
 │   │   ├── options.lua                 # Basic options
 │   │   ├── keymaps.lua                 # Key mappings
 │   │   ├── autocmds.lua                # Auto commands
+│   │   ├── indentation.lua             # Indentation per language
+│   │   ├── icons.lua                   # Icon toggle
+│   │   ├── cheatsheet.lua              # Keymap cheat sheet
+│   │   ├── testing.lua                 # Test runner
+│   │   ├── terminal.lua                # Send commands to the terminal
+│   │   ├── terminal_state.lua          # Editor position around the terminal
 │   │   ├── ai_completion_provider.lua  # AI completion provider manager
-│   │   ├── markdown.lua             # Markdown helpers (image, table)
-│   │   ├── mermaid.lua              # Mermaid (.mmd) rendering via mmdc
+│   │   ├── markdown.lua                # Markdown helpers (media, table)
+│   │   ├── mermaid.lua                 # Mermaid (.mmd) rendering via mmdc
 │   │   └── lazy.lua                    # Plugin manager setup
 │   └── plugins/
 │       ├── nvim-tree.lua    # File tree
@@ -295,7 +313,8 @@ nvim/
 │       ├── completion.lua   # Auto completion
 │       ├── git.lua          # Git integration
 │       ├── formatting.lua   # Code formatting
-│       ├── testing.lua      # Test integration
+│       ├── terminal.lua     # Terminal toggle (F2)
+│       ├── icons.lua        # Icon provider
 │       ├── colorscheme.lua  # Themes
 │       ├── comment.lua      # Comment plugin
 │       ├── lualine.lua      # Status line
@@ -316,9 +335,9 @@ nvim/
 
 ### Icons (Nerd Font)
 
-Icons are **disabled by default** and require a [Nerd Font](https://www.nerdfonts.com/) in your terminal.
+Icons are **enabled by default** and require a [Nerd Font](https://www.nerdfonts.com/) in your terminal.
 
-- **Toggle all icons**: edit `lua/config/icons.lua` and change `vim.g.icons_enabled` to `true`
+- **Toggle all icons**: edit `lua/config/icons.lua` and set `vim.g.icons_enabled` to `true` or `false`
 - Restart Neovim after changing
 - This controls: file/folder icons in nvim-tree, statusline icons in lualine
 - Telescope and completion icons are **not affected** (they use plain text/emoji)
@@ -327,8 +346,8 @@ Icons are **disabled by default** and require a [Nerd Font](https://www.nerdfont
 ## 📝 Notes
 
 1. On first startup, Lazy.nvim will automatically install all plugins
-2. Core language servers (Lua, TypeScript, Python, C/C++) will be installed automatically
-3. Additional language servers (Rust, Go, etc.) can be installed manually via `:Mason`
+2. Language servers are not installed automatically: install the ones you need via `:Mason`
+3. Configured servers are listed at the top of `lua/plugins/lsp.lua`
 4. Restart terminal and run `nvim` to start using
 5. **AI Providers**:
    - By default, **Copilot** is enabled

@@ -2,7 +2,7 @@
 
 ## vim
 
-Go to _/vim/_ execute install-xxx.sh depends on you operating system.
+Run the `install-xxx.sh` in _/vim/_ that matches your operating system.
 
 ## nvim
 
