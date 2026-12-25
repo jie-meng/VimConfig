@@ -80,7 +80,8 @@ local function find_nearest_jest_test()
   local cursor = vim.api.nvim_win_get_cursor(0)
   local cur_line = cursor[1]
   for i = cur_line, 1, -1 do
-    local line = vim.fn.getline(i)
+    -- The leading space lets the patterns match at the start of the line
+    local line = " " .. vim.fn.getline(i)
     -- Match test('desc', it('desc', test("desc", it("desc",
     local name = line:match("[%s%(]test%s*%(%s*['\"](.-)['\"]") or line:match("[%s%(]it%s*%(%s*['\"](.-)['\"]")
     if name then return name end
