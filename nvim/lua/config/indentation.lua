@@ -111,101 +111,18 @@ local function read_clang_format_config(project_root)
   return nil
 end
 
--- Function to read .editorconfig
-local function read_editorconfig(project_root)
-  local config_path = project_root .. "/.editorconfig"
-  if vim.fn.filereadable(config_path) == 1 then
-    local content = vim.fn.readfile(config_path)
-    local in_section = false
-    local section_applies = false
-    local indent_size = nil
-    local indent_style = nil
-    local tab_width = nil
-
-    for _, line in ipairs(content) do
-      local clean_line = vim.trim(line)
-
-      -- Skip comments and empty lines
-      if clean_line == "" or string.match(clean_line, "^#") then
-        goto continue
-      end
-
-      -- Check for section headers
-      if string.match(clean_line, "^%[.+%]$") then
-        local pattern = string.match(clean_line, "^%[(.+)%]$")
-        -- Simple pattern matching for C/C++ files
-        section_applies = string.match(pattern, "%.c$") or
-                         string.match(pattern, "%.cpp$") or
-                         string.match(pattern, "%.cc$") or
-                         string.match(pattern, "%.cxx$") or
-                         string.match(pattern, "%.h$") or
-                         string.match(pattern, "%.hpp$") or
-                         pattern == "*"
-        in_section = true
-        goto continue
-      end
-
-      -- Parse properties if in applicable section
-      if in_section and section_applies then
-        local key, value = string.match(clean_line, "^([^=]+)=(.+)$")
-        if key and value then
-          key = vim.trim(string.lower(key))
-          value = vim.trim(string.lower(value))
-
-          if key == "indent_size" then
-            indent_size = tonumber(value)
-          elseif key == "indent_style" then
-            indent_style = value
-          elseif key == "tab_width" then
-            tab_width = tonumber(value)
-          end
-        end
-      end
-
-      ::continue::
-    end
-
-    if indent_size and indent_style then
-      local use_tabs = (indent_style == "tab")
-      return {
-        tabstop = tab_width or indent_size,
-        shiftwidth = indent_size,
-        softtabstop = use_tabs and 0 or indent_size,
-        expandtab = not use_tabs
-      }
-    end
-  end
-
-  return nil
-end
-
 -- Function to get project-specific indentation settings
+-- .editorconfig is not handled here: nvim supports it natively and applies it
+-- after these settings, so it wins.
 local function get_project_indent_settings(filetype)
-  local project_root = find_project_root()
-  if not project_root then
-    return indent_settings[filetype]
-  end
-
-  -- For C/C++ files, check clang-format and editorconfig
   if filetype == "c" or filetype == "cpp" then
-    local clang_format_config = read_clang_format_config(project_root)
+    local project_root = find_project_root()
+    local clang_format_config = project_root and read_clang_format_config(project_root)
     if clang_format_config then
       return clang_format_config
     end
-
-    local editorconfig = read_editorconfig(project_root)
-    if editorconfig then
-      return editorconfig
-    end
   end
 
-  -- For other files, check editorconfig
-  local editorconfig = read_editorconfig(project_root)
-  if editorconfig then
-    return editorconfig
-  end
-
-  -- Fall back to default settings
   return indent_settings[filetype]
 end
 
@@ -235,18 +152,11 @@ local function show_indent_info()
   local project_root = find_project_root()
   local config_source = "default"
 
-  if project_root then
-    if ft == "c" or ft == "cpp" then
-      if read_clang_format_config(project_root) then
-        config_source = ".clang-format"
-      elseif read_editorconfig(project_root) then
-        config_source = ".editorconfig"
-      end
-    else
-      if read_editorconfig(project_root) then
-        config_source = ".editorconfig"
-      end
-    end
+  local editorconfig = vim.b.editorconfig or {}
+  if editorconfig.indent_size or editorconfig.indent_style or editorconfig.tab_width then
+    config_source = ".editorconfig"
+  elseif project_root and (ft == "c" or ft == "cpp") and read_clang_format_config(project_root) then
+    config_source = ".clang-format"
   end
 
   print(string.format("FileType: %s", ft))
