@@ -389,8 +389,9 @@ endfunction
 " nnoremap <Leader>gd :Gdiff HEAD<CR>
 nnoremap <space>gc :Git commit<CR>
 nnoremap <space>gb :Git blame<CR>
-nnoremap <space>gm :Git move<CR>
-nnoremap <space>gr :Git delete<CR>
+"" no <CR>: type the new path / confirm the deletion
+nnoremap <space>gm :GMove<Space>
+nnoremap <space>gr :GDelete
 nnoremap <space>gs :GitQuickfix<CR>
 nnoremap <space>gd :call <SID>git_diff_head_and_split()<CR>
 

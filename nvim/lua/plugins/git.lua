@@ -81,10 +81,10 @@ return {
     "sindrets/diffview.nvim",
     dependencies = "nvim-lua/plenary.nvim",
     keys = (function()
-      -- Helper function to check if inside .git directory
+      -- Helper function to check if inside a git repository. Looks upwards, and
+      -- .git is a file in worktrees and submodules.
       local function is_under_git_dir()
-        local cwd = vim.fn.getcwd()
-        return vim.fn.isdirectory(cwd .. "/.git") == 1
+        return vim.fs.root(vim.fn.getcwd(), ".git") ~= nil
       end
 
       -- Helper function to safely execute diffview commands
@@ -93,7 +93,7 @@ return {
           if is_under_git_dir() then
             vim.cmd(cmd)
           else
-            vim.notify("Cannot run Diffview not in .git directory", vim.log.levels.WARN)
+            vim.notify("Cannot run Diffview: not in a git repository", vim.log.levels.WARN)
           end
         end
       end
@@ -107,7 +107,7 @@ return {
             local dir = vim.fn.expand('%:p:h')
             vim.api.nvim_feedkeys(":DiffviewFileHistory " .. dir, "n", false)
           else
-            vim.notify("Cannot run Diffview not in .git directory", vim.log.levels.WARN)
+            vim.notify("Cannot run Diffview: not in a git repository", vim.log.levels.WARN)
           end
         end, desc = "File history (current directory, editable)" },
       }
@@ -179,8 +179,8 @@ return {
     keys = {
       { "<space>gc", ":Git commit<CR>", desc = "Git commit" },
       { "<space>gb", ":Git blame<CR>", desc = "Git blame" },
-      { "<space>gm", ":Git move<CR>", desc = "Git move" },
-      { "<space>gr", ":Git delete<CR>", desc = "Git delete" },
+      { "<space>gm", ":GMove ", desc = "Git move (type the new path)" },
+      { "<space>gr", ":GDelete", desc = "Git delete (Enter to confirm)" },
       { "<space>gs", ":Git<CR>", desc = "Git status" },
       { "<space>gd", function()
         local git_root = nil
