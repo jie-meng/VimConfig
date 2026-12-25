@@ -459,8 +459,9 @@ function M.resize_image()
     prompt = prompt_label,
     default = "",
   }, function(input)
+    if input == nil then return end -- Esc cancels
     local pct = 50
-    if input and input ~= "" then
+    if input ~= "" then
       local n = tonumber(input)
       if not n then
         vim.notify("Not a number: " .. input, vim.log.levels.WARN)
