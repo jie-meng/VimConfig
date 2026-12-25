@@ -47,41 +47,6 @@ local AUDIO_EXTS = {
   m4a = true, opus = true, wma = true,
 }
 
--- Magic-number sniff for cases where the extension is missing or wrong.
--- We only need to read the first ~16 bytes.
-local function sniff_image(path)
-  local f = io.open(path, "rb")
-  if not f then return false end
-  local head = f:read(16) or ""
-  f:close()
-  if #head < 4 then return false end
-
-  -- PNG: 89 50 4E 47 0D 0A 1A 0A
-  if head:sub(1, 8) == "\137PNG\r\n\26\n" then return true end
-  -- JPEG: FF D8 FF
-  if head:sub(1, 3) == "\255\216\255" then return true end
-  -- GIF87a / GIF89a
-  if head:sub(1, 6) == "GIF87a" or head:sub(1, 6) == "GIF89a" then return true end
-  -- BMP
-  if head:sub(1, 2) == "BM" then return true end
-  -- WebP / AVIF / HEIC: RIFF....WEBP  or  ....ftyp{avif|heic|heif|mif1}
-  if head:sub(1, 4) == "RIFF" and head:sub(9, 12) == "WEBP" then return true end
-  if #head >= 12 and head:sub(5, 8) == "ftyp" then
-    local brand = head:sub(9, 12):lower()
-    if brand == "avif" or brand == "heic" or brand == "heix"
-       or brand == "heif" or brand == "mif1" or brand == "msf1" then
-      return true
-    end
-  end
-  -- TIFF: II*\0 (little-endian) or MM\0* (big-endian)
-  if head:sub(1, 4) == "II*\0" or head:sub(1, 4) == "MM\0*" then return true end
-  -- SVG: text starts with "<?xml" or "<svg"
-  local low = head:lower()
-  if low:find("^<%?xml") or low:find("^<svg") then return true end
-
-  return false
-end
-
 local function is_markdown_buffer()
   if vim.bo.filetype ~= "markdown" then
     vim.notify("Not a markdown buffer", vim.log.levels.WARN)
@@ -172,26 +137,6 @@ local function copy_into(src, dst_dir)
   out:close()
 
   return dst, base
-end
-
--- Decide whether `path` points to an image.
---   * extension check is case-insensitive (PNG = png).
---   * content sniff confirms the extension (so a text file named foo.png
---     is rejected) and also catches no-extension or wrong-extension files.
-local function is_image_file(path)
-  if vim.fn.filereadable(path) == 0 then return false, "file not readable" end
-  local ext = vim.fn.fnamemodify(path, ":e"):lower()
-  local ext_ok = ext ~= "" and IMAGE_EXTS[ext]
-  local sniff_ok = sniff_image(path)
-  if ext_ok and sniff_ok then return true end
-  if ext_ok and not sniff_ok then
-    return false, "extension '." .. ext .. "' but file content is not an image"
-  end
-  if not ext_ok and sniff_ok then return true end
-  if ext == "" then
-    return false, "no extension and content does not look like an image"
-  end
-  return false, "extension '." .. ext .. "' is not an image and content does not look like an image"
 end
 
 -- Classify a file as "image", "video", "audio", or nil.

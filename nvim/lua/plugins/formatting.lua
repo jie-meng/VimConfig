@@ -7,7 +7,7 @@ return {
   event = { "BufWritePre" },
   cmd = { "ConformInfo" },
   keys = {
-    { "<Leader>fc", function() require("conform").format({ async = true, lsp_fallback = true }) end, desc = "Format code" },
+    { "<Leader>fc", function() require("conform").format({ async = true, lsp_format = "fallback" }) end, desc = "Format code" },
   },
   config = function()
     -- Define formatting configuration for different languages
@@ -81,7 +81,7 @@ return {
         if auto_format_filetypes[vim.bo[bufnr].filetype] then
           return {
             timeout_ms = 500,
-            lsp_fallback = true,
+            lsp_format = "fallback",
           }
         end
         -- Disable format_on_save for other filetypes
