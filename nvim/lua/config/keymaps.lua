@@ -22,30 +22,32 @@ keymap.set("n", "<Leader>si", ":source ~/.config/nvim/init.lua<CR>", { desc = "R
 keymap.set("n", "<Leader>[", ":bp<CR>", { desc = "Previous buffer" })
 keymap.set("n", "<Leader>]", ":bn<CR>", { desc = "Next buffer" })
 
+-- Use "x", not "v": "v" also covers Select mode, where typing over a snippet
+-- placeholder would run these mappings instead of inserting the character.
 keymap.set("i", "<C-v>", "<ESC>\"+pa", { desc = "Paste from clipboard" })
-keymap.set("v", "<C-c>", "\"+y", { desc = "Copy to clipboard" })
-keymap.set("v", "<C-d>", "\"+d", { desc = "Cut to clipboard" })
+keymap.set("x", "<C-c>", "\"+y", { desc = "Copy to clipboard" })
+keymap.set("x", "<C-d>", "\"+d", { desc = "Cut to clipboard" })
 keymap.set("n", "y", "\"+y", { desc = "Yank to system clipboard" })
-keymap.set("v", "y", "\"+y", { desc = "Yank to system clipboard" })
+keymap.set("x", "y", "\"+y", { desc = "Yank to system clipboard" })
 keymap.set("n", "x", "\"+x", { desc = "Cut to system clipboard" })
-keymap.set("v", "x", "\"+x", { desc = "Cut to system clipboard" })
+keymap.set("x", "x", "\"+x", { desc = "Cut to system clipboard" })
 keymap.set("n", "dd", '"+dd', { desc = "Delete line to system clipboard" })
 keymap.set("n", "D", '"+D', { desc = "Delete to end of line to system clipboard" })
-keymap.set("v", "d", '"+d', { desc = "Delete selection to system clipboard" })
+keymap.set("x", "d", '"+d', { desc = "Delete selection to system clipboard" })
 
 -- Paste from system clipboard with p
 keymap.set("n", "p", '"+p', { desc = "Paste from system clipboard" })
-keymap.set("v", "p", '"+p', { desc = "Paste from system clipboard" })
+keymap.set("x", "p", '"+p', { desc = "Paste from system clipboard" })
 
 -- Move
 keymap.set("n", "mb", "^", { desc = "Move to beginning of line" })
 keymap.set("n", "me", "$", { desc = "Move to end of line" })
-keymap.set("v", "mb", "^", { desc = "Move to beginning of line" })
-keymap.set("v", "me", "$", { desc = "Move to end of line" })
+keymap.set("x", "mb", "^", { desc = "Move to beginning of line" })
+keymap.set("x", "me", "$", { desc = "Move to end of line" })
 keymap.set("n", "mu", "<C-b>M", { desc = "Page up and center cursor" })
 keymap.set("n", "md", "<C-f>M", { desc = "Page down and center cursor" })
-keymap.set("v", "mu", "<C-b>M", { desc = "Page up and center cursor" })
-keymap.set("v", "md", "<C-f>M", { desc = "Page down and center cursor" })
+keymap.set("x", "mu", "<C-b>M", { desc = "Page up and center cursor" })
+keymap.set("x", "md", "<C-f>M", { desc = "Page down and center cursor" })
 keymap.set("n", "mo", ":A<CR>", { desc = "Switch to alternate file" })
 keymap.set("n", "mw", ":w<CR>", { desc = "Write file" })
 keymap.set("n", "mr", ":e<CR>", { desc = "Reload file" })
@@ -58,18 +60,18 @@ keymap.set("n", "∆", ":m .+1<CR>==", { desc = "Move line down" })
 keymap.set("n", "˚", ":m .-2<CR>==", { desc = "Move line up" })
 keymap.set("i", "∆", "<Esc>:m .+1<CR>==gi", { desc = "Move line down" })
 keymap.set("i", "˚", "<Esc>:m .-2<CR>==gi", { desc = "Move line up" })
-keymap.set("v", "∆", ":m '>+1<CR>gv=gv", { desc = "Move selection down" })
-keymap.set("v", "˚", ":m '<-2<CR>gv=gv", { desc = "Move selection up" })
+keymap.set("x", "∆", ":m '>+1<CR>gv=gv", { desc = "Move selection down" })
+keymap.set("x", "˚", ":m '<-2<CR>gv=gv", { desc = "Move selection up" })
 
 -- Shifting blocks visually
 keymap.set("n", ">", ">>", { desc = "Indent line" })
 keymap.set("n", "<", "<<", { desc = "Unindent line" })
-keymap.set("v", ">", ">gv", { desc = "Indent selection" })
-keymap.set("v", "<", "<gv", { desc = "Unindent selection" })
+keymap.set("x", ">", ">gv", { desc = "Indent selection" })
+keymap.set("x", "<", "<gv", { desc = "Unindent selection" })
 
 -- Tab for indenting in normal and visual mode
-keymap.set("v", "<Tab>", ">gv", { desc = "Indent selection" })
-keymap.set("v", "<S-Tab>", "<gv", { desc = "Unindent selection" })
+keymap.set("x", "<Tab>", ">gv", { desc = "Indent selection" })
+keymap.set("x", "<S-Tab>", "<gv", { desc = "Unindent selection" })
 
 -- Tab for indenting in insert mode (only indent cursor position, not whole line)
 keymap.set("i", "<Tab>", function()
