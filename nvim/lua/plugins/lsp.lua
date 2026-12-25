@@ -419,13 +419,11 @@ return {
           },
           filetypes = { "c", "cpp", "objc", "objcpp", "cc", "cxx" },
         },
-        sourcekit = {                     -- Swift/Objective-C for iOS development
+        sourcekit = {                     -- Swift (clangd handles Objective-C)
           cmd = { "sourcekit-lsp" },
-          filetypes = { "swift", "objective-c", "objective-cpp" },
-          root_dir = function(filename)
-            return vim.fs.root(filename, { "Package.swift", ".git" })
-              or vim.fs.root(filename, ".git")
-              or vim.fn.getcwd()
+          filetypes = { "swift" },
+          root_dir = function(bufnr, on_dir)
+            on_dir(vim.fs.root(bufnr, { "Package.swift", ".git" }) or vim.fn.getcwd())
           end,
         },
         -- jdtls = {},                    -- Java
