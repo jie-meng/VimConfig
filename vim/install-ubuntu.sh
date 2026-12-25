@@ -2,6 +2,9 @@
 
 set -e
 
+# Config files are copied from next to this script, whatever directory it runs from
+cd "$(dirname "$0")"
+
 command_exists() {
     command -v "$1" >/dev/null 2>&1
 }
@@ -38,12 +41,8 @@ main() {
     # ctags
     sudo apt-get install -y universal-ctags || sudo apt-get install -y exuberant-ctags
 
-    # ccls
-    if command_exists snap; then
-        sudo snap install ccls --classic || echo "Warning: ccls snap install failed, skipping."
-    else
-        echo "Warning: snap not available, skipping ccls installation."
-    fi
+    # clangd (used by vim-lsp for C/C++)
+    sudo apt-get install -y clangd
 
     # vim-plug
     if [ ! -f "$HOME/.vim/autoload/plug.vim" ]; then
@@ -56,6 +55,9 @@ main() {
 
     cp ./.vimrc ~
     cp ./.ctags ~
+    # Universal Ctags does not read ~/.ctags
+    mkdir -p ~/.ctags.d
+    cp ./universal.ctags ~/.ctags.d/default.ctags
 
     vim -c ':PlugInstall' -c ':qa'
 }

@@ -1,0 +1,5 @@
+# Universal Ctags options, installed as ~/.ctags.d/default.ctags.
+# The languages defined by hand in .ctags are built in here.
+--exclude=node_modules
+--exclude=gulp
+--exclude=.ccls-cache

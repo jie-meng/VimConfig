@@ -1,5 +1,10 @@
 #!/bin/sh
 
+set -e
+
+# Config files are copied from next to this script, whatever directory it runs from
+cd "$(dirname "$0")"
+
 main() {
     # ag (the_silver_searcher)
     if brew ls --versions the_silver_searcher > /dev/null; then
@@ -13,7 +18,7 @@ main() {
         echo "You had install fzf"
     else
         brew install fzf
-        $(brew --prefix)/opt/fzf/install
+        "$(brew --prefix)/opt/fzf/install"
     fi
 
     # ctags
@@ -25,8 +30,10 @@ main() {
         # alias ctags="$(brew --prefix)/bin/ctags"
     fi
 
-    # ccls
-    brew install ccls
+    # clangd (used by vim-lsp for C/C++) comes with the Xcode command line tools
+    if ! command -v clangd > /dev/null; then
+        echo "clangd not found. Install it with: xcode-select --install"
+    fi
 
     # vim-plug
     if [ ! -f ~/.vim/autoload/plug.vim ]; then

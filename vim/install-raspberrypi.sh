@@ -2,6 +2,9 @@
 
 set -e
 
+# Config files are copied from next to this script, whatever directory it runs from
+cd "$(dirname "$0")"
+
 command_exists() {
     command -v "$1" >/dev/null 2>&1
 }
@@ -38,8 +41,8 @@ main() {
     # ctags
     sudo apt-get install -y universal-ctags || sudo apt-get install -y exuberant-ctags
 
-    # ccls (no snap on Raspberry Pi OS, use apt)
-    sudo apt-get install -y ccls || echo "Warning: ccls not available in repos, skipping."
+    # clangd (used by vim-lsp for C/C++)
+    sudo apt-get install -y clangd || echo "Warning: clangd not available in repos, skipping."
 
     # vim-plug
     if [ ! -f "$HOME/.vim/autoload/plug.vim" ]; then
@@ -52,6 +55,9 @@ main() {
 
     cp ./.vimrc ~
     cp ./.ctags ~
+    # Universal Ctags does not read ~/.ctags
+    mkdir -p ~/.ctags.d
+    cp ./universal.ctags ~/.ctags.d/default.ctags
 
     vim -c ':PlugInstall' -c ':qa'
 }

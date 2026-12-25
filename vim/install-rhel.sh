@@ -11,6 +11,9 @@
 
 set -e
 
+# Config files are copied from next to this script, whatever directory it runs from
+cd "$(dirname "$0")"
+
 command_exists() {
     command -v "$1" >/dev/null 2>&1
 }
@@ -68,9 +71,8 @@ main() {
         $PKG install -y ctags 2>/dev/null || \
         echo "Warning: no ctags package found in repos, skipping."
 
-    # ccls — not available in RHEL/EPEL repos; skip with notice
-    echo "Note: ccls is not available in standard RHEL repos. Install from source if needed:"
-    echo "  https://github.com/MaskRay/ccls"
+    # clangd (used by vim-lsp for C/C++) — part of clang-tools-extra
+    $PKG install -y clang-tools-extra || echo "Warning: clang-tools-extra not available in repos, skipping."
 
     # vim-plug
     if [ ! -f "$HOME/.vim/autoload/plug.vim" ]; then
@@ -83,6 +85,9 @@ main() {
 
     cp ./.vimrc ~
     cp ./.ctags ~
+    # Universal Ctags does not read ~/.ctags
+    mkdir -p ~/.ctags.d
+    cp ./universal.ctags ~/.ctags.d/default.ctags
 
     vim -c ':PlugInstall' -c ':qa'
 }

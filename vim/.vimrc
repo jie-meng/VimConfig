@@ -448,7 +448,7 @@ let g:javascript_plugin_jsdoc = 1
 if has('macunix')
     let g:previm_open_cmd = 'open -a Google\ Chrome'
 elseif has('unix')
-    let g:previm_open_cmd = 'open -a Firefox'
+    let g:previm_open_cmd = 'xdg-open'
 endif
 
 "" <weirongxu/plantuml-previewer.vim>
