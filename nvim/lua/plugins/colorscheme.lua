@@ -221,8 +221,6 @@ function M.apply_theme(idx, silent, tried)
     end, 50)
   end
 
-  write_theme_idx(idx)
-
   if not silent then
     vim.schedule(function()
       vim.notify("Theme: " .. entry.name)
@@ -233,11 +231,13 @@ end
 function M.next_theme()
   local idx = M.current_idx % #M.themes + 1
   M.apply_theme(idx, false)
+  write_theme_idx(M.current_idx)
 end
 
 function M.prev_theme()
   local idx = (M.current_idx - 2) % #M.themes + 1
   M.apply_theme(idx, false)
+  write_theme_idx(M.current_idx)
 end
 
 -- 4. Keymap bindings
