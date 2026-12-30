@@ -1,0 +1,21 @@
+nvim/lua/plugins/git.lua
+  s_88b1fed2296b73::t_c4439e522c6ae0 84-93,96-99,101-104,112-124
+nvim/README.md
+  s_88b1fed2296b73::t_c4439e522c6ae0 91-94
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "a1f203525f3ab301665467b341aca4eec0bfce5b",
+  "prompts": {},
+  "sessions": {
+    "s_88b1fed2296b73": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "26567b1e-e806-4ba7-82b5-202cadd92d98",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Jie Meng <jmengxy@gmail.com>"
+    }
+  }
+}
