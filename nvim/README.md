@@ -88,6 +88,10 @@ section its prefix does not match, add it to `SECTIONS` in `cheatsheet.lua`. Buf
 - `<space>gf` - Diffview file history (current file)
 - `<space>gp` - Diffview file history (current directory)
 
+The Diffview keys use the repository of the current file, or of the node under
+the cursor in nvim-tree, so they also work from a workspace directory that
+contains several repositories.
+
 #### Diffview Navigation
 - `]c` / `[c` - Next / previous diff hunk (inside Diffview diff windows)
 - `u` / `d` - Scroll up / down 25% (in Diffview file panel)

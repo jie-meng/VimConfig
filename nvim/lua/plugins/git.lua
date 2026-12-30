@@ -81,17 +81,27 @@ return {
     "sindrets/diffview.nvim",
     dependencies = "nvim-lua/plenary.nvim",
     keys = (function()
-      -- Helper function to check if inside a git repository. Looks upwards, and
-      -- .git is a file in worktrees and submodules.
-      local function is_under_git_dir()
-        return vim.fs.root(vim.fn.getcwd(), ".git") ~= nil
+      -- Path the user is pointing at: the node under the cursor in nvim-tree,
+      -- the file in a normal buffer, otherwise the working directory.
+      local function target_path()
+        if vim.bo.filetype == "NvimTree" then
+          local node = require("nvim-tree.api").tree.get_node_under_cursor()
+          if node and node.absolute_path then return node.absolute_path end
+        elseif vim.bo.buftype == "" and vim.api.nvim_buf_get_name(0) ~= "" then
+          return vim.fn.expand("%:p")
+        end
+        return vim.fn.getcwd()
       end
 
-      -- Helper function to safely execute diffview commands
-      local function safe_diffview_cmd(cmd)
+      -- Call fn(root, path) with the git repository containing the target path,
+      -- so that Diffview works from a workspace holding several repositories.
+      -- vim.fs.root looks upwards, and .git is a file in worktrees and submodules.
+      local function with_repo(fn)
         return function()
-          if is_under_git_dir() then
-            vim.cmd(cmd)
+          local path = target_path()
+          local root = vim.fs.root(path, ".git") or vim.fs.root(vim.fn.getcwd(), ".git")
+          if root then
+            fn(root, path)
           else
             vim.notify("Cannot run Diffview: not in a git repository", vim.log.levels.WARN)
           end
@@ -99,17 +109,19 @@ return {
       end
 
       return {
-        { "<space>go", safe_diffview_cmd("DiffviewOpen"), desc = "Open diffview" },
-        { "<space>gv", safe_diffview_cmd("DiffviewFileHistory"), desc = "File history" },
-        { "<space>gf", safe_diffview_cmd("DiffviewFileHistory %"), desc = "File history (current file)" },
-        { "<space>gp", function()
-          if is_under_git_dir() then
-            local dir = vim.fn.expand('%:p:h')
-            vim.api.nvim_feedkeys(":DiffviewFileHistory " .. dir, "n", false)
-          else
-            vim.notify("Cannot run Diffview: not in a git repository", vim.log.levels.WARN)
-          end
-        end, desc = "File history (current directory, editable)" },
+        { "<space>go", with_repo(function(root)
+          require("diffview").open({ "-C" .. root })
+        end), desc = "Open diffview" },
+        { "<space>gv", with_repo(function(root)
+          require("diffview").file_history(nil, { "-C" .. root })
+        end), desc = "File history" },
+        { "<space>gf", with_repo(function(root, path)
+          require("diffview").file_history(nil, { "-C" .. root, path })
+        end), desc = "File history (current file)" },
+        { "<space>gp", with_repo(function(_, path)
+          local dir = vim.fn.isdirectory(path) == 1 and path or vim.fs.dirname(path)
+          vim.api.nvim_feedkeys(":DiffviewFileHistory " .. dir, "n", false)
+        end), desc = "File history (current directory, editable)" },
       }
     end)(),
     config = function()
