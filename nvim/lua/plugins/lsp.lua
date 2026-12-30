@@ -5,7 +5,8 @@
 --   :Mason → find below, press `i` to install
 --
 --   lua-language-server (lua_ls)
---   typescript-language-server (ts_ls)
+--   typescript-language-server (ts_ls, TypeScript 6 and older)
+--   tsc (TypeScript 7+, from the project's node_modules, no Mason install)
 --   pyright (pyright)
 --   clangd (clangd)
 --   sourcekit-lsp (sourcekit, prefer Xcode toolchain)
@@ -391,6 +392,24 @@ return {
         },
       })
 
+      -- TypeScript 7+ is a native binary with its own language server (tsc --lsp) and
+      -- no longer ships tsserver.js, which ts_ls needs. Pick one server per project:
+      -- tsc if the project has TypeScript 7+ installed, ts_ls in every other case.
+      -- Read the nvim-lspconfig root_dir (it also skips Deno projects) here, before it is
+      -- overridden below.
+      local ts_root_dir = vim.lsp.config.ts_ls.root_dir
+
+      local function local_tsc(root)
+        return vim.fs.joinpath(root, "node_modules", ".bin", "tsc")
+      end
+
+      local function has_native_typescript(root)
+        local ts = vim.fs.joinpath(root, "node_modules", "typescript")
+        return vim.fn.executable(local_tsc(root)) == 1
+          and vim.uv.fs_stat(ts .. "/package.json") ~= nil
+          and vim.uv.fs_stat(ts .. "/lib/tsserver.js") == nil
+      end
+
       -- Language server configurations
       local home = os.getenv("HOME")
       local servers = {
@@ -403,7 +422,28 @@ return {
             },
           },
         },
-        ts_ls = {},
+        ts_ls = {
+          root_dir = function(bufnr, on_dir)
+            ts_root_dir(bufnr, function(root)
+              if not has_native_typescript(root) then
+                on_dir(root)
+              end
+            end)
+          end,
+        },
+        tsc = {
+          -- nvim-lspconfig's cmd relies on a lookup done in the root_dir replaced here
+          cmd = function(dispatchers, config)
+            return vim.lsp.rpc.start({ local_tsc(config.root_dir), "--lsp", "--stdio" }, dispatchers)
+          end,
+          root_dir = function(bufnr, on_dir)
+            ts_root_dir(bufnr, function(root)
+              if has_native_typescript(root) then
+                on_dir(root)
+              end
+            end)
+          end,
+        },
         pyright = {},
         clangd = {
           cmd = {

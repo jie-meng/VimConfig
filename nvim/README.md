@@ -352,6 +352,7 @@ Icons are **enabled by default** and require a [Nerd Font](https://www.nerdfonts
 1. On first startup, Lazy.nvim will automatically install all plugins
 2. Language servers are not installed automatically: install the ones you need via `:Mason`
 3. Configured servers are listed at the top of `lua/plugins/lsp.lua`
+   - TypeScript/JavaScript: projects with TypeScript 7+ installed use its built-in server (`tsc`); all others use `ts_ls`
 4. Restart terminal and run `nvim` to start using
 5. **AI Providers**:
    - By default, **Copilot** is enabled
