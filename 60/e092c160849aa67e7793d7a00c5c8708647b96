@@ -1,0 +1,22 @@
+nvim/lua/plugins/lsp.lua
+  s_bdf694feabcf87::t_1fc727258555e6 8-9,395-397,401,406-407,410-412,425-426,428-434,439,441,443-446
+  s_bdf694feabcf87::t_351e5fea578549 398-400,402-405,408-409,427,435-438,440,442
+nvim/README.md
+  s_bdf694feabcf87::t_351e5fea578549 355
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "60e092c160849aa67e7793d7a00c5c8708647b96",
+  "prompts": {},
+  "sessions": {
+    "s_bdf694feabcf87": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "592db236-0895-4ff2-a74e-9f419d8ed2ac",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Jie Meng <jmengxy@gmail.com>"
+    }
+  }
+}
