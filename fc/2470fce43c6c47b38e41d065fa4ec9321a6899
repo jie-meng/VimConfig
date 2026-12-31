@@ -1,0 +1,32 @@
+nvim/lua/config/cheatsheet.lua
+  s_509df38661c23c::t_69420597c449ea 33
+nvim/lua/plugins/nvim-tree.lua
+  s_509df38661c23c::t_69420597c449ea 244,246-255
+  s_509df38661c23c::t_6727aa28547f22 245
+nvim/lua/plugins/terminal.lua
+  s_509df38661c23c::t_c5bec9a7fb8550 171-174,184,187
+  s_509df38661c23c::t_69420597c449ea 103-104,112-118,175-183,185-186,188-221
+  s_509df38661c23c::t_1cbb72e02a944a 222
+nvim/README.md
+  s_509df38661c23c::t_572a703a6783cd 333
+  s_509df38661c23c::t_6727aa28547f22 71-72
+  s_509df38661c23c::t_69420597c449ea 69-70,73
+nvim/cd-env.sh
+  s_509df38661c23c::t_c5bec9a7fb8550 1-48
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "fc2470fce43c6c47b38e41d065fa4ec9321a6899",
+  "prompts": {},
+  "sessions": {
+    "s_509df38661c23c": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "18e745e4-bfdd-4f51-affe-c84b4c3bcbdd",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Jie Meng <jmengxy@gmail.com>"
+    }
+  }
+}
