@@ -100,7 +100,8 @@ return {
     end
 
     -- Helper function to create new terminal with environment
-    local function create_new_terminal()
+    -- command: typed into the new shell instead of the default activation
+    local function create_new_terminal(command)
       goto_bottom_editor_window()
       vim.cmd("split")
       vim.api.nvim_win_set_height(0, terminal_height)  -- Use stored height
@@ -108,7 +109,13 @@ return {
       local env_type, env_path = detect_environment()
       local activation_cmd = get_activation_command(env_type, env_path)
 
-      if activation_cmd then
+      if command then
+        vim.cmd("terminal")
+        local job_id = vim.b.terminal_job_id
+        vim.defer_fn(function()
+          pcall(vim.api.nvim_chan_send, job_id, command .. "\r")
+        end, 100)
+      elseif activation_cmd then
         vim.cmd("terminal")
         -- Send activation command after terminal opens
         vim.defer_fn(function()
@@ -160,6 +167,58 @@ return {
         create_new_terminal()
       end
     end
+
+    -- Quote a path for the shell, as a short ~/... when that is safe
+    local function shell_path(path)
+      local short = vim.fn.fnamemodify(path, ":~")
+      return short:match("^[~/][%w/._-]*$") and short or vim.fn.shellescape(path)
+    end
+
+    -- True if the shell itself is in the foreground, i.e. waiting at its prompt
+    local function is_shell_idle(pid)
+      local out = vim.fn.system({ "ps", "-o", "pgid=,tpgid=", "-p", tostring(pid) })
+      local pgid, tpgid = out:match("(%d+)%s+(%d+)")
+      return pgid ~= nil and pgid == tpgid
+    end
+
+    -- Show the terminal and switch it to dir and its environment (see cd-env.sh)
+    local function open_terminal_in_dir(dir)
+      -- Leading space: keeps it out of the history when HIST_IGNORE_SPACE is set
+      local command = " . " .. shell_path(vim.fn.stdpath("config") .. "/cd-env.sh") .. " " .. shell_path(dir)
+
+      local term_buf = find_terminal_buffer()
+      local job_id = term_buf and vim.b[term_buf].terminal_job_id
+      local has_pid, pid = pcall(vim.fn.jobpid, job_id or -1)
+      if term_buf and not has_pid then
+        -- The shell has exited and only its output is left
+        vim.api.nvim_buf_delete(term_buf, { force = true })
+        term_buf = nil
+      end
+
+      if term_buf and not is_shell_idle(pid) then
+        vim.notify("Terminal is busy running a program, not changing directory", vim.log.levels.WARN)
+        return
+      end
+
+      terminal_state.save_position()
+      if not term_buf then
+        create_new_terminal(command)
+        return
+      end
+
+      local term_win = find_terminal_window(term_buf)
+      if term_win then
+        vim.api.nvim_set_current_win(term_win)
+        vim.cmd("startinsert")
+      else
+        show_existing_terminal(term_buf)
+      end
+      -- Ctrl-U clears anything half-typed at the prompt
+      vim.api.nvim_chan_send(job_id, "\21" .. command .. "\r")
+    end
+
+    -- Used by the <S-F2> mapping in nvim-tree.lua
+    require("config.terminal").open_in_dir = open_terminal_in_dir
 
     -- Key mappings
     -- F2: Toggle terminal (like original vim config)

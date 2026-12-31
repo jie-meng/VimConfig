@@ -241,6 +241,18 @@ return {
           vim.notify("Copied: " .. path, vim.log.levels.INFO)
         end, { buffer = bufnr, noremap = true, silent = true, desc = "Copy absolute path to clipboard" })
 
+        -- Shift+F2: open the terminal in the folder under the cursor (or the
+        -- folder of the file under the cursor) and activate its venv or ESP-IDF
+        vim.keymap.set('n', '<S-F2>', function()
+          local node = api.tree.get_node_under_cursor()
+          if not node then return end
+          -- Folders shown as one line (a/b/c): use the last one
+          while node.group_next do node = node.group_next end
+          local dir = node.absolute_path
+          if vim.fn.isdirectory(dir) == 0 then dir = vim.fs.dirname(dir) end
+          require("config.terminal").open_in_dir(dir)
+        end, { buffer = bufnr, noremap = true, silent = true, desc = "Open terminal in this folder" })
+
         -- yy: copy the file/folder to the system clipboard like a file
         -- explorer's "Copy" action — the file/folder itself (not its content).
         -- Pasting in Finder duplicates the file; pasting in an app inserts a

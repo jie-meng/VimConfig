@@ -30,7 +30,7 @@ local SECTIONS = {
     "<C-h>", "<C-j>", "<C-k>", "<C-l>", "<Space>sv", "<Space>sh",
     "<Leader>.", "<Leader>,", "<Leader>=", "<Leader>-", "<Leader>[", "<Leader>]",
   },
-  ["Terminal"] = { "<F2>", "<F3>", "<S-F3>" },
+  ["Terminal"] = { "<F2>", "<S-F2>", "<F3>", "<S-F3>" },
   ["Copilot"] = { "i|<C-l>", "<C-.>", "<C-,>", "<C-/>" },
   ["LSP"] = {
     "gd", "gi", "gr", "gt", "gR", "gs", "gS", "K", "[e", "]e", "<Space>e", "<Space>rn",

@@ -66,6 +66,11 @@ section its prefix does not match, add it to `SECTIONS` in `cheatsheet.lua`. Buf
 - `<space>fe` - Find buffers
 
 **nvim-tree node keymaps** (cursor on a file/folder in the tree):
+- `<S-F2>` - Open the terminal in this folder (for a file, the folder it is in)
+  and activate the nearest `.venv`, `venv` or `env`, searching up to the git
+  root. ESP-IDF projects get `export.sh` sourced instead, from the project's own
+  `esp-idf/` or from `$IDF_PATH`. Reuses the `<F2>` terminal, unless a program is running in it. Node
+  versions follow if your shell switches them on `cd` (e.g. `fnm env --use-on-cd`)
 - `yp` - Copy the absolute path of the node to the clipboard
 - `yc` - **Copy the content** (macOS): images paste as an actual picture; text
   files paste as text. Non-image binary files are not supported (warning).
@@ -325,6 +330,7 @@ nvim/
 │       ├── copilot.lua      # GitHub Copilot
 │       ├── minuet.lua       # Minuet AI (Ollama)
 │       └── utils.lua        # Other utilities
+├── cd-env.sh                # Shell side of <S-F2>: cd and activate the environment
 ├── install-mac.sh           # macOS install script
 ├── install-ubuntu.sh        # Ubuntu install script
 └── sync-to-system.sh        # Sync to system script (direct overwrite)
