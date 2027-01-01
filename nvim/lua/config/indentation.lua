@@ -52,7 +52,14 @@ local indent_settings = {
 
 -- Function to find project root directory
 local function find_project_root()
-  local current_dir = vim.fn.expand("%:p:h")
+  local bufname = vim.api.nvim_buf_get_name(0)
+  -- Skip unnamed buffers and virtual buffers (e.g. diffview://...). Their
+  -- pseudo paths never reach "/" via fnamemodify and would loop forever.
+  if bufname == "" or bufname:match("^%a[%w+.-]*://") then
+    return nil
+  end
+
+  local current_dir = vim.fn.fnamemodify(bufname, ":p:h")
   local root_patterns = {".git", ".clang-format", ".clangd", "compile_commands.json", "CMakeLists.txt", "Makefile"}
 
   while current_dir ~= "/" do
@@ -62,7 +69,11 @@ local function find_project_root()
         return current_dir
       end
     end
-    current_dir = vim.fn.fnamemodify(current_dir, ":h")
+    local parent = vim.fn.fnamemodify(current_dir, ":h")
+    if parent == current_dir or parent == "" then
+      break
+    end
+    current_dir = parent
   end
 
   return nil

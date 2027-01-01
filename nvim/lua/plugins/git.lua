@@ -155,6 +155,28 @@ return {
           },
         },
       })
+
+      -- File history builds every FileEntry synchronously in one async worker
+      -- coroutine. A commit touching many files (e.g. an initial import) blocks
+      -- nvim for hundreds of ms while "Updating..." is shown. Yield to the
+      -- event loop periodically so the editor stays responsive.
+      local async = require("diffview.async")
+      local FileEntry = require("diffview.scene.file_entry").FileEntry
+      if type(FileEntry.with_layout) == "function" and not FileEntry._coop_yield_patched then
+        FileEntry._coop_yield_patched = true
+        local orig_with_layout = FileEntry.with_layout
+        local count = 0
+        FileEntry.with_layout = function(...)
+          count = count + 1
+          if count % 50 == 0 then
+            local co = coroutine.running()
+            if co and async._handles and async._handles[co] then
+              async.await(async.timeout(0))
+            end
+          end
+          return orig_with_layout(...)
+        end
+      end
     end,
   },
   {
