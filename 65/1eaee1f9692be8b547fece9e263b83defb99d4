@@ -1,0 +1,21 @@
+nvim/lua/config/indentation.lua
+  s_62cfbc01e915e6::t_f393f8eeba902e 55-62,72-76
+nvim/lua/plugins/git.lua
+  s_62cfbc01e915e6::t_96315313ffd8d3 158-179
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "651eaee1f9692be8b547fece9e263b83defb99d4",
+  "prompts": {},
+  "sessions": {
+    "s_62cfbc01e915e6": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_d302b704affeSWKH8P1z8gaxLx",
+        "model": "deepseek-v4.1-flash"
+      },
+      "human_author": "Jie Meng <jmengxy@gmail.com>"
+    }
+  }
+}
